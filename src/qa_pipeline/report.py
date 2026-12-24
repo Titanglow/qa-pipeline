@@ -95,6 +95,7 @@ def render(report: PipelineReport, results: list[StageResult]) -> str:
     if generation.tool.mode == "mock":
         lines += [MOCK_NOTICE, ""]
     lines += ["## 요약", "", "| 항목 | 값 |", "|---|---|", f"| 결과 | {STATUS_NAMES[report.status]} |"]
+    lines.append(f"| 모드 | {generation.tool.model or 'mock'} |")
     if report.stopped_at:
         lines.append(f"| 멈춘 단계 | {STAGE_NAMES[report.stopped_at.value]} |")
     lines.append(f"| 전체 소요 시간 | {report.elapsed_sec}초 |")

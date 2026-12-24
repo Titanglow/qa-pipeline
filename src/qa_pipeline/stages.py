@@ -5,6 +5,7 @@
 
 from __future__ import annotations
 
+import logging
 import os
 from concurrent.futures import ThreadPoolExecutor
 from dataclasses import dataclass
@@ -35,6 +36,8 @@ from triage.llm_classifier import LLMConfig as TriageConfig  # noqa: E402
 from triage.llm_classifier import model_capabilities  # noqa: E402
 from triage.pipeline import build_graph as build_triage_graph  # noqa: E402
 from triage.pipeline import run_case  # noqa: E402
+
+log = logging.getLogger(__name__)
 
 NORMAL, BUGGY = "normal", "buggy"
 WORKERS = min(4, os.cpu_count() or 1)
@@ -74,7 +77,7 @@ def generate_testcases(folder: Path, srs_file: str, settings: Settings):
 
     issues = srs_qa.to_issues(state)
     if state["status"] == "failed" or not state["test_cases"]:
-        reason = issues[-1].message if issues else "원인 기록 없음"
+        reason = issues[0].message if issues else "원인 기록 없음"
         raise StageError(f"TC를 하나도 만들지 못했습니다: {reason}", issues)
     return srs_qa.to_testcase_data(state, srs_file), issues, state["status"] == "partial"
 
@@ -101,6 +104,7 @@ def execute_testcases(folder: Path, testcases: TestCaseData, settings: Settings)
                 for bug in sorted(ALL_BUGS)
                 if web_test.to_run(execute_on_app(result.code, [bug])).outcome is Outcome.FAIL
             ]
+        log.info("%s 정상 앱 %s, 버그 앱 %s", tc.tc_id, runs[NORMAL].outcome.value, runs[BUGGY].outcome.value)
         return Execution(
             tc_id=tc.tc_id,
             code_file=code_file,
@@ -146,6 +150,7 @@ def triage_failures(folder: Path, executions: ExecutionData, settings: Settings)
         triage.write_case(case, tc_id, run)
         result = run_case(graph, case, classifier)
         triages.append(triage.to_triage(result, tc_id, app, classifier, settings.mock))
+        log.info("%s %s", tc_id, triages[-1].label)
 
     issues = [
         Issue(target=t.tc_id, kind=f"{t.app}/llm_error", message=t.reason)

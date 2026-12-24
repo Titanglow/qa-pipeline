@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import argparse
+import logging
 import sys
 from pathlib import Path
 
@@ -28,6 +29,11 @@ def main(argv: list[str] | None = None) -> int:
 
     # Windows에서 출력을 파일로 돌리면 한글이 깨질 수 있다.
     sys.stdout.reconfigure(encoding="utf-8")
+    # Ollama는 몇 분씩 걸리므로 1호와 각 단계의 진행 상황을 보여 준다.
+    logging.basicConfig(level=logging.INFO, format="  %(message)s", stream=sys.stdout)
+    for noisy in ("httpx", "httpcore"):
+        logging.getLogger(noisy).setLevel(logging.WARNING)
+
     settings = Settings(args.mode, args.model, args.ollama_url)
     folder, report = runner.run(args.srs, args.output, settings)
     if report.bugs is not None:

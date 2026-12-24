@@ -26,8 +26,9 @@ from .contracts import (
 external.enable()
 
 from agent.executor import execute_on_app  # noqa: E402
+from agent.generators import OllamaGenerator  # noqa: E402
 from agent.graph import build_graph as build_web_graph  # noqa: E402
-from agent.pipeline import make_generator  # noqa: E402
+from agent.pipeline import TESTCASE_DIR  # noqa: E402
 from library_app import ALL_BUGS  # noqa: E402
 from srs_qa_agent.config import AppConfig  # noqa: E402
 from srs_qa_agent.graph import run_pipeline as run_srs_qa  # noqa: E402
@@ -41,6 +42,7 @@ log = logging.getLogger(__name__)
 
 NORMAL, BUGGY = "normal", "buggy"
 WORKERS = min(4, os.cpu_count() or 1)
+LLM_TIMEOUT_S = 300  # 1호 기본값 120초는 로컬 모델이 바쁠 때 모자랐다. 3호 기본값에 맞춘다.
 
 
 class StageError(Exception):
@@ -68,6 +70,7 @@ def generate_testcases(folder: Path, srs_file: str, settings: Settings):
         config.llm.provider = "ollama"
         config.llm.model = settings.model
         config.llm.base_url = settings.ollama_url
+        config.llm.timeout_s = LLM_TIMEOUT_S
     llm = mocks.srs_llm() if settings.mock else create_llm(config.llm)
     try:
         state = run_srs_qa(config, llm, folder / srs_file)
@@ -82,11 +85,34 @@ def generate_testcases(folder: Path, srs_file: str, settings: Settings):
     return srs_qa.to_testcase_data(state, srs_file), issues, state["status"] == "partial"
 
 
+class RequirementAwareGenerator:
+    """3호의 Ollama 생성기에 TC마다 근거 요구사항을 화면 안내와 함께 넘긴다."""
+
+    def __init__(self, testcases: TestCaseData, settings: Settings):
+        self.name = f"ollama:{settings.model}"
+        page_guide = (TESTCASE_DIR / "page_guide.md").read_text(encoding="utf-8").strip()
+        self._generators = {
+            tc.tc_id: OllamaGenerator(
+                settings.model,
+                settings.ollama_url,
+                f"{page_guide}\n\n{web_test.requirement_guide(tc, testcases.requirements)}",
+                timeout=LLM_TIMEOUT_S,
+            )
+            for tc in testcases.testcases
+        }
+
+    def generate(self, tc, previous_code: str, problems: list[str]) -> str:
+        return self._generators[tc.id].generate(tc, previous_code, problems)
+
+    def explain(self, tc, code: str, result) -> str:
+        return ""  # 실패 원인은 2호가 분류한다. 쓰지 않을 설명에 LLM을 부르지 않는다.
+
+
 def execute_testcases(folder: Path, testcases: TestCaseData, settings: Settings):
     if settings.mock:
         generator = mocks.PlaywrightGenerator()
     else:
-        generator = make_generator("ollama", settings.model, settings.ollama_url)
+        generator = RequirementAwareGenerator(testcases, settings)
     graph = build_web_graph(generator, {NORMAL: frozenset(), BUGGY: ALL_BUGS})
     (folder / "02_generated").mkdir()
 

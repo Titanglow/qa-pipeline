@@ -6,7 +6,7 @@ SRS 문서 하나를 넣으면 **TC 생성 → Playwright 코드 생성·실행 
 
 > 개인 포트폴리오 5호. 1호 [srs-qa-agent](https://github.com/Titanglow/srs-qa-agent), 2호 [test-failure-triage](https://github.com/Titanglow/test-failure-triage), 3호 [web-test-agent](https://github.com/Titanglow/web-test-agent)를 고치지 않고 불러다 씁니다. 회사 코드·데이터·문서는 쓰지 않습니다.
 
-**현재 상태: 1단계 완료.** Mock 모드로 SRS부터 통합 리포트까지 한 번에 돌고, GitHub Actions에서 push마다 자동으로 실행됩니다. 실제 LLM(Ollama) 확인이 남았습니다.
+**현재 상태: 1단계 완료.** Mock 모드로 SRS부터 통합 리포트까지 한 번에 돌고, GitHub Actions에서 push마다 자동으로 실행됩니다. 실제 LLM(gemma4:12b)으로는 끝까지 돌지만 첫 측정에서 버그를 1/5만 잡았고, 원인을 고쳐 다시 잴 차례입니다.
 
 ## 무엇을
 
@@ -29,7 +29,9 @@ flowchart LR
 
 ## 결과
 
-Mock 모드로 처음부터 끝까지 한 번에 돌린 결과입니다. ([리포트 전문](docs/sample_report.md))
+### Mock 모드
+
+처음부터 끝까지 한 번에 돌린 결과입니다. ([리포트 전문](docs/sample_report.md))
 
 | 항목 | 값 |
 |---|---|
@@ -46,7 +48,28 @@ Mock 모드로 처음부터 끝까지 한 번에 돌린 결과입니다. ([리�
 - **LLM 성능이 아닙니다.** Mock 모드의 TC와 Playwright 코드는 사람이 미리 써 둔 답입니다. 이 수치는 세 도구가 끊기지 않고 이어진다는 뜻입니다. 테스트 실행과 실패 분류(규칙 기반)는 실제로 돌립니다.
 - 버그는 정상 앱 PASS, 버그 앱 FAIL, "결함" 분류를 모두 만족해야 잡은 것으로 셉니다.
 - 브라우저가 없는 환경에서도 돌려 봤습니다. 3호 단계에서 멈췄다고 적고 2호는 "건너뜀", 잡은 버그 수는 0이 아니라 "측정하지 못함"으로 나왔습니다.
-- Ollama 모드는 가짜 Ollama 서버로 연결만 확인했고, 실제 모델로는 아직 돌려 보지 않았습니다. 수치도 없습니다.
+
+### 실제 LLM (gemma4:12b, 첫 측정)
+
+집 PC(Windows)에서 같은 SRS로 한 번 돌린 결과입니다. TC와 Playwright 코드, 실패 분류를 모두 LLM이 했습니다.
+
+| 항목 | 값 |
+|---|---|
+| **심은 버그 5개 중 리포트에 잡힌 수** | **1/5** (BUG-01) |
+| 1호 TC 생성 | 요구사항 7개, TC 23개 |
+| 3호, 버그 없는 앱 | PASS 8 · 오신고(FAIL) 1 · 실행 오류 13 · 코드 생성 실패 1 |
+| 소요 시간 | 기록하지 않음. 같은 PC에서 다른 LLM 작업이 함께 돌고 있었음 |
+
+놓친 이유를 생성된 코드와 로그에서 확인했습니다.
+
+| 원인 | 영향 | 조치 |
+|---|---|---|
+| 1호가 만든 TC에 비밀번호가 없으면 3호의 LLM이 `password123` 같은 값을 지어냄. 정상 앱에서 로그인하지 못해 실행 오류가 남 | 실행 오류 13건 전부. BUG-02·04·05를 볼 TC가 모두 여기 걸림 | 어댑터가 TC의 근거 요구사항을 3호에 함께 넘기도록 고침. **효과는 아직 재지 않음** |
+| 1호가 중복을 찾을 때 대소문자를 무시해 `Python` 검색과 `python` 검색을 같은 TC로 봄 | 대소문자 버그(BUG-03)를 볼 TC가 남지 않을 수 있음 | 1호에서 고칠 일 |
+| 3호가 "대출한 도서가 없는 상태"라는 사전조건을 "대출을 했다"로 읽고 코드를 거절함 | 코드 생성 실패 1건 | 3호에서 고칠 일 |
+
+- 한 번 잰 값이라 다시 돌리면 달라질 수 있습니다.
+- 이 결과를 보고 고쳤으므로, 다음 수치는 처음 보는 SRS에서의 성능이 아닙니다.
 
 ## 실행 방법
 
@@ -60,7 +83,7 @@ docker compose up --build
 
 결과는 `runs/run_날짜시간/`에 단계별 JSON과 `report.md`로 남습니다. 중간에 멈추면 종료 코드가 1입니다.
 
-다른 SRS나 Ollama를 쓸 때 (Ollama는 아직 확인 전):
+다른 SRS나 Ollama를 쓸 때 (Docker에서 Ollama 연결은 아직 확인 전이고, 아래 Docker 없는 방법으로는 확인했습니다):
 
 ```bash
 docker compose run --rm pipeline --mode ollama --model gemma4:12b --ollama-url http://host.docker.internal:11434
@@ -73,6 +96,7 @@ Docker 없이 (Python 3.10 이상, Windows에서 확인):
 pip install -e ".[dev]"
 playwright install chromium
 python -m qa_pipeline
+python -m qa_pipeline --mode ollama --model gemma4:12b   # 실제 LLM
 pytest                    # 브라우저 없이 도는 테스트
 ```
 

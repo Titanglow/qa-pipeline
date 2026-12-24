@@ -192,3 +192,29 @@ def test_commit_is_read_without_git(tmp_path):
     assert runner._commit(submodule) == "a" * 40
     (git_dir / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
     assert runner._commit(submodule) == "unknown"
+
+
+# Ollama 모드에서 3호로 넘기는 내용
+
+
+def test_code_prompt_has_only_the_requirements_the_testcase_is_based_on(testcases, monkeypatch):
+    prompts = []
+
+    def chat(self, prompt):
+        prompts.append(prompt)
+        return "```python\npass\n```"
+
+    monkeypatch.setattr(stages.OllamaGenerator, "_chat", chat)
+    tc = testcases.testcases[0]
+    used = [r.description for r in testcases.requirements if r.id in tc.req_ids]
+    unused = [r.description for r in testcases.requirements if r.id not in tc.req_ids]
+    generator = stages.RequirementAwareGenerator(testcases, Settings("ollama", "m"))
+    generator.generate(WebTestCase.from_dict(web_test.to_web_testcase(tc)), "", [])
+
+    assert used and all(text in prompts[0] for text in used)
+    assert not any(text in prompts[0] for text in unused)
+    assert "[화면 안내]" in prompts[0]
+
+
+def test_requirement_guide_is_empty_without_a_matching_requirement(testcases):
+    assert web_test.requirement_guide(testcases.testcases[0], []) == ""

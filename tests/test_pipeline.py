@@ -180,3 +180,15 @@ def test_real_first_stage_output_fits_the_contract(tmp_path):
     shutil.copyfile(SRS, tmp_path / "input" / "srs.md")
     data, issues, partial = stages.generate_testcases(tmp_path, "input/srs.md", Settings())
     assert (len(data.requirements), len(data.testcases), issues, partial) == (7, 17, [], False)
+
+
+def test_commit_is_read_without_git(tmp_path):
+    submodule, git_dir = tmp_path / "external" / "tool", tmp_path / "modules" / "tool"
+    submodule.mkdir(parents=True)
+    git_dir.mkdir(parents=True)
+    assert runner._commit(submodule) == "unknown"
+    (submodule / ".git").write_text("gitdir: ../../modules/tool\n", encoding="utf-8")
+    (git_dir / "HEAD").write_text("a" * 40 + "\n", encoding="utf-8")
+    assert runner._commit(submodule) == "a" * 40
+    (git_dir / "HEAD").write_text("ref: refs/heads/main\n", encoding="utf-8")
+    assert runner._commit(submodule) == "unknown"

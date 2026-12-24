@@ -1,0 +1,10 @@
+services:
+  pipeline:
+    build: .
+    init: true
+    environment:
+      TZ: Asia/Seoul
+    extra_hosts:
+      - host.docker.internal:host-gateway # 호스트의 Ollama를 쓸 때 필요하다.
+    volumes:
+      - ./runs:/app/runs

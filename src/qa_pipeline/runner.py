@@ -2,8 +2,8 @@
 
 from __future__ import annotations
 
+import re
 import shutil
-import subprocess
 import time
 from datetime import datetime
 from pathlib import Path
@@ -78,9 +78,16 @@ def _run_stage(model, base: dict, step, data) -> StageResult:
 
 
 def _tool(repo: str, settings: Settings) -> Tool:
-    path = external.ROOT / "external" / repo
-    commit = "unknown"
-    if (path / ".git").exists():  # 없으면 git이 바깥 저장소의 커밋을 돌려준다.
-        git = subprocess.run(["git", "-C", path, "rev-parse", "HEAD"], capture_output=True, text=True)
-        commit = git.stdout.strip() or commit
+    commit = _commit(external.ROOT / "external" / repo)
     return Tool(repo=f"Titanglow/{repo}", commit=commit, mode=settings.mode, model=settings.model)
+
+
+def _commit(submodule: Path) -> str:
+    """Docker 이미지에는 git이 없어서 서브모듈의 HEAD 파일을 직접 읽는다."""
+    try:
+        git_dir = (submodule / ".git").read_text(encoding="utf-8").removeprefix("gitdir:").strip()
+        head = (submodule / git_dir / "HEAD").read_text(encoding="utf-8").strip()
+    except OSError:
+        return "unknown"
+    # 서브모듈에서 브랜치를 직접 체크아웃했으면 커밋 번호 대신 "ref: ..."가 들어 있다.
+    return head if re.fullmatch(r"[0-9a-f]{40}", head) else "unknown"

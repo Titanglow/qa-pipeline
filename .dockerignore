@@ -1,0 +1,8 @@
+# 1·2·3호 커밋 번호를 리포트에 남기려고 서브모듈의 HEAD 파일만 넣는다.
+.git/**
+!.git/modules/external/*/HEAD
+runs
+**/__pycache__
+**/*.egg-info
+.venv
+.pytest_cache

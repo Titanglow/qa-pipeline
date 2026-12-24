@@ -1,10 +1,12 @@
 # qa-pipeline
 
+[![Pipeline](https://github.com/Titanglow/qa-pipeline/actions/workflows/pipeline.yml/badge.svg)](https://github.com/Titanglow/qa-pipeline/actions/workflows/pipeline.yml)
+
 SRS 문서 하나를 넣으면 **TC 생성 → Playwright 코드 생성·실행 → 실패 로그 분류 → 통합 리포트**까지 한 번에 도는 QA 파이프라인입니다.
 
 > 개인 포트폴리오 5호. 1호 [srs-qa-agent](https://github.com/Titanglow/srs-qa-agent), 2호 [test-failure-triage](https://github.com/Titanglow/test-failure-triage), 3호 [web-test-agent](https://github.com/Titanglow/web-test-agent)를 고치지 않고 불러다 씁니다. 회사 코드·데이터·문서는 쓰지 않습니다.
 
-**현재 상태: 1단계 진행 중.** Mock 모드로 SRS부터 통합 리포트까지 한 번에 돕니다. Docker와 GitHub Actions는 아직 없습니다.
+**현재 상태: 1단계 진행 중.** Mock 모드로 SRS부터 통합 리포트까지 한 번에 돌고, GitHub Actions에서 push마다 자동으로 실행됩니다. 실제 LLM(Ollama) 확인이 남았습니다.
 
 ## 무엇을
 
@@ -32,7 +34,7 @@ Mock 모드로 처음부터 끝까지 한 번에 돌린 결과입니다. ([리�
 | 항목 | 값 |
 |---|---|
 | 단계별 성공 여부 | TC 생성 성공 · Playwright 실행 성공 · 실패 분류 성공 |
-| 전체 소요 시간 | 38.7초 (클라우드 컨테이너, CPU 4개) |
+| 전체 소요 시간 | 38.7초 (클라우드 컨테이너, CPU 4개) · GitHub Actions에서는 약 90초, 이미지 빌드까지 약 3분 |
 | **심은 버그 5개 중 리포트에 잡힌 수** | **5/5** |
 
 | 단계 | 내용 |
@@ -48,22 +50,35 @@ Mock 모드로 처음부터 끝까지 한 번에 돌린 결과입니다. ([리�
 
 ## 실행 방법
 
-1·2·3호가 서브모듈로 들어 있어 함께 받아야 합니다.
+1·2·3호가 서브모듈로 들어 있어 함께 받아야 합니다. Docker만 있으면 됩니다.
 
 ```bash
 git clone --recurse-submodules https://github.com/Titanglow/qa-pipeline.git
 cd qa-pipeline
-pip install -e ".[dev]"
-playwright install chromium
-python -m qa_pipeline
+docker compose up --build
 ```
 
 결과는 `runs/run_날짜시간/`에 단계별 JSON과 `report.md`로 남습니다. 중간에 멈추면 종료 코드가 1입니다.
 
+다른 SRS나 Ollama를 쓸 때 (Ollama는 아직 확인 전):
+
 ```bash
-python -m qa_pipeline 내_SRS.md --mode ollama --model gemma4:12b   # Ollama로 실행 (아직 확인 전)
-pytest                                                             # 브라우저 없이 도는 테스트
+docker compose run --rm pipeline --mode ollama --model gemma4:12b --ollama-url http://host.docker.internal:11434
+docker compose run --rm -v ./내_SRS.md:/app/my.md pipeline my.md --mode ollama --model gemma4:12b --ollama-url http://host.docker.internal:11434
 ```
+
+Docker 없이:
+
+```bash
+pip install -e ".[dev]"
+playwright install chromium
+python -m qa_pipeline
+pytest                    # 브라우저 없이 도는 테스트
+```
+
+### GitHub Actions
+
+push마다 `pytest`와 Mock 모드 전체 실행을 돌립니다. 리포트는 실행 요약 화면에 보이고, 단계별 JSON까지 `qa-report` artifact로 내려받을 수 있습니다. 단계가 하나라도 실패하거나 버그 5개 중 하나라도 놓치면 빨간불이 됩니다.
 
 ## 폴더 구조
 
@@ -83,6 +98,8 @@ examples/             형식 예시 JSON
 docs/json-format.md   형식 설명, 1·2·3호와 맞지 않는 곳
 docs/sample_report.md 실제 실행 리포트
 tests/
+Dockerfile, compose.yaml
+.github/workflows/    push마다 Mock 실행
 runs/                 실행 결과 (git에 올리지 않음)
 ```
 
@@ -91,5 +108,5 @@ runs/                 실행 결과 (git에 올리지 않음)
 - [x] 폴더 구조, 단계 사이 JSON 형식
 - [x] 도서관 웹앱용 SRS와 Mock 답
 - [x] 어댑터와 파이프라인 실행기, 통합 리포트
-- [ ] `docker compose` 한 줄 실행
-- [ ] GitHub Actions: push마다 Mock 모드 실행, 리포트 artifact
+- [x] `docker compose` 한 줄 실행
+- [x] GitHub Actions: push마다 Mock 모드 실행, 리포트 artifact

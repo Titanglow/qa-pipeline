@@ -42,3 +42,5 @@ jobs:
           path: runs/
       - name: Mock 답으로는 모든 단계가 성공하고 버그 5개를 다 잡아야 한다
         run: jq -e '.status == "ok" and (.bugs | length == 5 and all(.detected))' runs/*/report.json
+      - name: 1·2·3호 커밋 번호가 결과에 남아야 한다
+        run: "! grep '\"commit\": \"unknown\"' runs/*/*.json"

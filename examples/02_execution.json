@@ -29,7 +29,8 @@
           "outcome": "pass",
           "error_type": null,
           "log": ""
-        }
+        },
+        "caused_by": []
       },
       {
         "tc_id": "TC-FR-02-02",
@@ -44,7 +45,10 @@
           "outcome": "fail",
           "error_type": "AssertionError",
           "log": "Locator expected to have text '['별을 세는 밤', '작은 정원의 사계절']'\nActual value: [] \nCall log:\n  - Expect \"to_have_text\" get_by_test_id(\"book-row\").locator(\"td:first-child\") with timeout 3000ms\n  - waiting for get_by_test_id(\"book-row\").locator(\"td:first-child\")\n    10 × locator resolved to 0 elements\n"
-        }
+        },
+        "caused_by": [
+          "BUG-02"
+        ]
       }
     ]
   }

@@ -11,7 +11,7 @@ runs/run_20261224_130000/
 ├─ 01_testcases.json     1호 결과
 ├─ 02_generated/         3호가 만든 Playwright 코드
 ├─ 02_execution.json     3호 결과
-├─ 03_cases/<TC ID>/     2호에 넣은 junit.xml, console.log
+├─ 03_cases/<앱>/<TC ID>/  2호에 넣은 junit.xml, console.log
 ├─ 03_triage.json        2호 결과
 ├─ report.json           통합 리포트
 └─ report.md
@@ -48,13 +48,15 @@ runs/run_20261224_130000/
 | 파일 | 내용 | 핵심 항목 |
 |---|---|---|
 | `01_testcases.json` | 요구사항, TC | `tc_id`, `req_ids`, `precondition`, `steps`, `expected` |
-| `02_execution.json` | TC마다 정상 앱과 버그 앱 실행 결과 | `outcome`, `error_type`, `log`, `code_file` |
+| `02_execution.json` | TC마다 정상 앱과 버그 앱 실행 결과 | `outcome`, `error_type`, `log`, `code_file`, `caused_by` |
 | `03_triage.json` | 실패마다 분류 결과 | `label`, `reason`, `evidence`, `defect_report` |
 | `report.json` | 단계별 상태, 심은 버그별 발견 여부 | `stages`, `stopped_at`, `bugs` |
 
 세 단계는 `tc_id`로 이어집니다. 실패가 없으면 `03_triage.json`은 `ok`에 빈 목록입니다.
 
-**버그를 잡았다고 세는 조건**: 그 버그를 확인하는 TC가 정상 앱에서 `pass`, 버그 앱에서 `fail`이고, 2호가 `product_defect`로 분류함. 셋 중 하나라도 아니면 세지 않습니다. 중간에 멈춘 실행은 0개가 아니라 `null`입니다.
+**버그를 잡았다고 세는 조건**: 어떤 TC가 정상 앱에서 `pass`, 버그 앱에서 `fail`이고, 2호가 `product_defect`로 분류함. 셋 중 하나라도 아니면 세지 않습니다. 중간에 멈춘 실행은 0개가 아니라 `null`입니다.
+
+그 TC가 어느 버그를 잡았는지는 `caused_by`로 정합니다. 실패한 테스트를 버그를 하나씩만 켠 앱에서 다시 돌려, 그때도 `fail`인 버그를 적습니다. TC 번호로 정답을 정해 두면 LLM이 TC를 다르게 만들었을 때 채점이 틀리기 때문입니다.
 
 ## 1·2·3호와 맞지 않는 곳, 어댑터가 할 일
 
@@ -85,7 +87,7 @@ runs/run_20261224_130000/
 | `PASS`, `FAIL`, `실행 오류`, `생성 실패` | `pass`, `fail`, `error`, `not_generated` |
 | `FAIL`에는 예외 이름이 없음 | 3호는 AssertionError만 `FAIL`로 정하므로 `AssertionError` |
 | `실행 오류`는 `TimeoutError: ...`처럼 이름이 앞에 붙기도 함 | 이름이 있으면 `error_type`으로, 없으면 `null` |
-| `metrics` | 쓰지 않음. TC 번호가 3호 정답표와 달라 여기서 다시 셈 |
+| `metrics` | 쓰지 않음. TC 번호가 3호 정답표와 달라 `caused_by`로 다시 셈 |
 
 ### 02_execution.json → 2호 입력
 

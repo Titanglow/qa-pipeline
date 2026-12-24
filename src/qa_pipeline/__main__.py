@@ -1,0 +1,40 @@
+"""python -m qa_pipeline [SRS 파일] [--mode mock|ollama] [--model 이름]"""
+
+from __future__ import annotations
+
+import argparse
+import sys
+from pathlib import Path
+
+from . import runner
+from .external import ROOT
+from .stages import Settings
+
+
+def main(argv: list[str] | None = None) -> int:
+    parser = argparse.ArgumentParser(
+        prog="qa_pipeline", description="SRS에서 TC 생성, 실행, 실패 분류, 리포트까지 한 번에 돌린다"
+    )
+    parser.add_argument("srs", type=Path, nargs="?", default=ROOT / "srs" / "library_app_srs.md")
+    parser.add_argument("--mode", choices=["mock", "ollama"], default="mock")
+    parser.add_argument("--model", help="Ollama 모델 이름 (--mode ollama일 때 필요)")
+    parser.add_argument("--ollama-url", default=Settings.ollama_url)
+    parser.add_argument("--output", type=Path, default=Path("runs"))
+    args = parser.parse_args(argv)
+    if not args.srs.is_file():
+        parser.error(f"SRS 파일이 없습니다: {args.srs}")
+    if (args.mode == "ollama") != bool(args.model):
+        parser.error("--model은 --mode ollama와 함께 써야 합니다")
+
+    # Windows에서 출력을 파일로 돌리면 한글이 깨질 수 있다.
+    sys.stdout.reconfigure(encoding="utf-8")
+    settings = Settings(args.mode, args.model, args.ollama_url)
+    folder, report = runner.run(args.srs, args.output, settings)
+    if report.bugs is not None:
+        print(f"심은 버그 {len(report.bugs)}개 중 {sum(b.detected for b in report.bugs)}개를 잡았습니다")
+    print(f"리포트: {folder / 'report.md'}")
+    return 1 if report.status == "failed" else 0
+
+
+if __name__ == "__main__":
+    raise SystemExit(main())

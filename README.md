@@ -4,7 +4,7 @@ SRS 문서 하나를 넣으면 **TC 생성 → Playwright 코드 생성·실행 
 
 > 개인 포트폴리오 5호. 1호 [srs-qa-agent](https://github.com/Titanglow/srs-qa-agent), 2호 [test-failure-triage](https://github.com/Titanglow/test-failure-triage), 3호 [web-test-agent](https://github.com/Titanglow/web-test-agent)를 고치지 않고 불러다 씁니다. 회사 코드·데이터·문서는 쓰지 않습니다.
 
-**현재 상태: 1단계 진행 중.** 단계 사이 JSON 형식, 도서관 웹앱용 SRS, Mock 답까지 준비했습니다. 단계를 이어서 한 번에 돌리는 실행기는 아직 없습니다.
+**현재 상태: 1단계 진행 중.** Mock 모드로 SRS부터 통합 리포트까지 한 번에 돕니다. Docker와 GitHub Actions는 아직 없습니다.
 
 ## 무엇을
 
@@ -27,32 +27,42 @@ flowchart LR
 
 ## 결과
 
-아직 파이프라인으로 끝까지 돌린 실행이 없습니다. 1단계가 끝나면 채웁니다.
+Mock 모드로 처음부터 끝까지 한 번에 돌린 결과입니다. ([리포트 전문](docs/sample_report.md))
 
 | 항목 | 값 |
 |---|---|
-| 단계별 성공 여부 | - |
-| 전체 소요 시간 | - |
-| 심은 버그 5개 중 리포트에 잡힌 수 | - |
+| 단계별 성공 여부 | TC 생성 성공 · Playwright 실행 성공 · 실패 분류 성공 |
+| 전체 소요 시간 | 38.7초 (클라우드 컨테이너, CPU 4개) |
+| **심은 버그 5개 중 리포트에 잡힌 수** | **5/5** |
 
-준비한 재료는 단계별로 따로 돌려 확인했습니다. **Mock 답은 사람이 써 둔 것이라 아래 수치는 LLM 성능이 아닙니다.**
-
-| 확인한 것 | 결과 |
+| 단계 | 내용 |
 |---|---|
-| 1호: SRS에서 요구사항과 TC 만들기 | 요구사항 7개, TC 17개, 경고 0건 |
-| 3호: 버그 없는 앱에서 실행 | 17개 모두 PASS |
-| 3호: 버그 5개를 심은 앱에서 실행 | 6개 FAIL. 버그 5개가 모두 하나 이상의 TC에 걸림 |
-| 2호: FAIL 6개의 로그 분류 | 6개 모두 결함(`product_defect`) |
+| 1호 TC 생성 | 요구사항 7개, TC 17개 |
+| 3호 Playwright 실행 | 버그 없는 앱에서 17개 모두 PASS, 버그 앱에서 6개 FAIL |
+| 2호 실패 분류 | 실패 6건 모두 결함 |
+
+- **LLM 성능이 아닙니다.** Mock 모드의 TC와 Playwright 코드는 사람이 미리 써 둔 답입니다. 이 수치는 세 도구가 끊기지 않고 이어진다는 뜻입니다. 테스트 실행과 실패 분류(규칙 기반)는 실제로 돌립니다.
+- 버그는 정상 앱 PASS, 버그 앱 FAIL, "결함" 분류를 모두 만족해야 잡은 것으로 셉니다.
+- 브라우저가 없는 환경에서도 돌려 봤습니다. 3호 단계에서 멈췄다고 적고 2호는 "건너뜀", 잡은 버그 수는 0이 아니라 "측정하지 못함"으로 나왔습니다.
+- Ollama 모드는 코드만 있고 아직 돌려 보지 않았습니다.
 
 ## 실행 방법
 
-지금은 형식과 Mock 답 검사만 됩니다. 1·2·3호가 서브모듈로 들어 있어 함께 받아야 합니다.
+1·2·3호가 서브모듈로 들어 있어 함께 받아야 합니다.
 
 ```bash
 git clone --recurse-submodules https://github.com/Titanglow/qa-pipeline.git
 cd qa-pipeline
 pip install -e ".[dev]"
-pytest
+playwright install chromium
+python -m qa_pipeline
+```
+
+결과는 `runs/run_날짜시간/`에 단계별 JSON과 `report.md`로 남습니다. 중간에 멈추면 종료 코드가 1입니다.
+
+```bash
+python -m qa_pipeline 내_SRS.md --mode ollama --model gemma4:12b   # Ollama로 실행 (아직 확인 전)
+pytest                                                             # 브라우저 없이 도는 테스트
 ```
 
 ## 폴더 구조
@@ -65,9 +75,13 @@ src/qa_pipeline/
 ├─ contracts.py       단계 사이 JSON 형식
 ├─ external.py        서브모듈의 1·2·3호 불러오기
 ├─ mocks.py           Mock 답을 1호·3호에 넣기
-└─ adapters/          1·2·3호 형식과의 변환 (예정)
+├─ adapters/          1·2·3호 형식과의 변환
+├─ stages.py          단계별로 1·3·2호 실행
+├─ runner.py          단계를 차례로 잇고 결과 폴더 저장
+└─ report.py          버그 채점, 통합 리포트
 examples/             형식 예시 JSON
 docs/json-format.md   형식 설명, 1·2·3호와 맞지 않는 곳
+docs/sample_report.md 실제 실행 리포트
 tests/
 runs/                 실행 결과 (git에 올리지 않음)
 ```
@@ -76,6 +90,6 @@ runs/                 실행 결과 (git에 올리지 않음)
 
 - [x] 폴더 구조, 단계 사이 JSON 형식
 - [x] 도서관 웹앱용 SRS와 Mock 답
-- [ ] 어댑터와 파이프라인 실행기, 통합 리포트
+- [x] 어댑터와 파이프라인 실행기, 통합 리포트
 - [ ] `docker compose` 한 줄 실행
 - [ ] GitHub Actions: push마다 Mock 모드 실행, 리포트 artifact

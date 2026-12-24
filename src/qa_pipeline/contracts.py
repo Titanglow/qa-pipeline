@@ -138,6 +138,8 @@ class Execution(Strict):
     attempts: int = Field(ge=0)
     normal: Run  # 버그 없는 앱. 테스트가 멀쩡한지 확인하는 기준
     buggy: Run  # 버그를 심은 앱. 테스트 대상
+    # buggy가 fail일 때, 버그를 하나씩만 켠 앱에서도 fail인 버그. 채점에만 쓴다.
+    caused_by: list[str] = []
 
 
 class ExecutionData(Strict):

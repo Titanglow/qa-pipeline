@@ -6,7 +6,7 @@ Mock 모드에서 LLM 대신 쓰는, 사람이 미리 써 둔 답입니다. `srs
 |---|---|
 | `testcases.json` | 1호가 요구사항마다 받을 TC. 요구사항 설명이 SRS와 다르면 답하지 않고 실패합니다 |
 | `playwright/<TC ID>.py` | 3호가 TC마다 받을 Playwright 코드 |
-| `answer_key.json` | 심은 버그와 그 버그를 잡아야 하는 TC. 리포트 채점에만 씁니다 |
+| `answer_key.json` | 심은 버그 설명과, Mock TC 중 그 버그를 잡아야 하는 TC. 리포트에는 설명만 쓰고, TC 목록은 검사에 씁니다 |
 
 SRS의 요구사항 설명을 고치면 `testcases.json`의 `description`과 TC도 함께 고쳐야 합니다. 어긋나면 `pytest`가 실패합니다.
 

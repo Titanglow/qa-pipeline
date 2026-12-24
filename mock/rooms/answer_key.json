@@ -1,0 +1,37 @@
+[
+  {
+    "bug_id": "BUG-01",
+    "description": "회의실을 찾을 때 수용 인원이 입력한 수와 같은 회의실이 빠진다.",
+    "caught_by": [
+      "TC-FR-02-02"
+    ]
+  },
+  {
+    "bug_id": "BUG-02",
+    "description": "시작 시간과 종료 시간이 같은 예약을 받는다.",
+    "caught_by": [
+      "TC-FR-04-02"
+    ]
+  },
+  {
+    "bug_id": "BUG-03",
+    "description": "수용 인원을 넘는 예약을 받는다.",
+    "caught_by": [
+      "TC-FR-05-02"
+    ]
+  },
+  {
+    "bug_id": "BUG-04",
+    "description": "시작 시간이 다르면 겹치는 예약을 받는다.",
+    "caught_by": [
+      "TC-FR-06-01"
+    ]
+  },
+  {
+    "bug_id": "BUG-05",
+    "description": "취소한 예약이 회의실 시간을 계속 차지한다.",
+    "caught_by": [
+      "TC-FR-07-02"
+    ]
+  }
+]

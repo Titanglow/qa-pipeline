@@ -1,4 +1,4 @@
-"""python -m qa_pipeline [SRS 파일] [--mode mock|ollama] [--model 이름]"""
+"""python -m qa_pipeline [SRS 파일] [--app library|rooms] [--mode mock|ollama] [--model 이름]"""
 
 from __future__ import annotations
 
@@ -8,22 +8,24 @@ import sys
 from pathlib import Path
 
 from . import runner
-from .external import ROOT
 from .stages import Settings
+from .targets import TARGETS
 
 
 def main(argv: list[str] | None = None) -> int:
     parser = argparse.ArgumentParser(
         prog="qa_pipeline", description="SRS에서 TC 생성, 실행, 실패 분류, 리포트까지 한 번에 돌린다"
     )
-    parser.add_argument("srs", type=Path, nargs="?", default=ROOT / "srs" / "library_app_srs.md")
+    parser.add_argument("srs", type=Path, nargs="?", help="기본값은 고른 앱의 SRS")
+    parser.add_argument("--app", choices=list(TARGETS), default=Settings.app, help="테스트할 앱")
     parser.add_argument("--mode", choices=["mock", "ollama"], default="mock")
     parser.add_argument("--model", help="Ollama 모델 이름 (--mode ollama일 때 필요)")
     parser.add_argument("--ollama-url", default=Settings.ollama_url)
     parser.add_argument("--output", type=Path, default=Path("runs"))
     args = parser.parse_args(argv)
-    if not args.srs.is_file():
-        parser.error(f"SRS 파일이 없습니다: {args.srs}")
+    srs = args.srs or TARGETS[args.app].srs
+    if not srs.is_file():
+        parser.error(f"SRS 파일이 없습니다: {srs}")
     if (args.mode == "ollama") != bool(args.model):
         parser.error("--model은 --mode ollama와 함께 써야 합니다")
 
@@ -34,8 +36,8 @@ def main(argv: list[str] | None = None) -> int:
     for noisy in ("httpx", "httpcore"):
         logging.getLogger(noisy).setLevel(logging.WARNING)
 
-    settings = Settings(args.mode, args.model, args.ollama_url)
-    folder, report = runner.run(args.srs, args.output, settings)
+    settings = Settings(args.mode, args.model, args.ollama_url, args.app)
+    folder, report = runner.run(srs, args.output, settings)
     if report.bugs is not None:
         print(f"심은 버그 {len(report.bugs)}개 중 {sum(b.detected for b in report.bugs)}개를 잡았습니다")
     print(f"리포트: {folder / 'report.md'}")

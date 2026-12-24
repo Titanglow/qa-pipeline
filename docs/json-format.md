@@ -50,7 +50,7 @@ runs/run_20261224_130000/
 | `01_testcases.json` | 요구사항, TC | `tc_id`, `req_ids`, `precondition`, `steps`, `expected` |
 | `02_execution.json` | TC마다 정상 앱과 버그 앱 실행 결과 | `outcome`, `error_type`, `log`, `code_file`, `caused_by` |
 | `03_triage.json` | 실패마다 분류 결과 | `label`, `reason`, `evidence`, `defect_report` |
-| `report.json` | 단계별 상태, 심은 버그별 발견 여부 | `stages`, `stopped_at`, `bugs` |
+| `report.json` | 테스트한 앱, 단계별 상태, 심은 버그별 발견 여부 | `app`, `stages`, `stopped_at`, `bugs` |
 
 세 단계는 `tc_id`로 이어집니다. 실패가 없으면 `03_triage.json`은 `ok`에 빈 목록입니다.
 
@@ -114,7 +114,7 @@ runs/run_20261224_130000/
 | 단계 | 그대로 쓰면 | 할 일 |
 |---|---|---|
 | 1호 | "FR-01 요구사항에 기술된 동작을 수행한다" 같은 틀 문장만 나와 테스트로 만들 수 없음 | 요구사항 추출은 1호 규칙을 그대로 쓰고, TC만 `mock/testcases.json`에서 줌 |
-| 3호 | 코드가 `TC-01`~`TC-20`에만 있어 `TC-FR-01-01`은 전부 "생성 실패" | 생성기를 여기 두고 `mock/playwright/`의 코드를 돌려줌 |
+| 3호 | 코드가 `TC-01`~`TC-20`에만 있어 `TC-FR-01-01`은 전부 "생성 실패" | 생성기를 여기 두고 `mock/<앱>/playwright/`의 코드를 돌려줌 |
 | 2호 | LLM Mock은 무엇이든 `product_defect`로 답함 | 규칙 기반 분류기를 씀. 실제 로그를 읽고 판정함 |
 
 1호와 3호의 Mock은 사람이 미리 써 둔 답이므로, Mock 결과는 흐름 확인용이고 LLM 성능이 아닙니다.

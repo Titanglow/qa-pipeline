@@ -58,7 +58,7 @@ def run(srs: Path, output: Path, settings: Settings, log=print) -> tuple[Path, P
         (folder / file_name).write_text(result.model_dump_json(indent=2) + "\n", encoding="utf-8")
         results.append(result)
 
-    summary = report.summarize(run_id, results, time.monotonic() - started)
+    summary = report.summarize(run_id, settings.app, results, time.monotonic() - started)
     (folder / "report.json").write_text(summary.model_dump_json(indent=2) + "\n", encoding="utf-8")
     (folder / "report.md").write_text(report.render(summary, results), encoding="utf-8")
     return folder, summary

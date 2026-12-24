@@ -9,9 +9,9 @@ import pytest
 from qa_pipeline import runner, stages
 from qa_pipeline.adapters import triage, web_test
 from qa_pipeline.contracts import ExecutionData, Issue, TestCaseData, TriageData
-from qa_pipeline.external import ROOT
 from qa_pipeline.report import score_bugs
 from qa_pipeline.stages import Settings, StageError
+from qa_pipeline.targets import TARGETS
 
 from agent.models import Outcome as WebOutcome
 from agent.models import RunResult
@@ -19,7 +19,8 @@ from agent.models import TestCase as WebTestCase
 from triage.loader import load_case
 
 EXAMPLES = Path(__file__).parent.parent / "examples"
-SRS = ROOT / "srs" / "library_app_srs.md"
+LIBRARY = TARGETS["library"]
+SRS = LIBRARY.srs
 
 
 def example(name: str) -> dict:
@@ -82,7 +83,7 @@ def test_triage_agent_reads_the_case_we_write(tmp_path, executions):
 def scored(executions, triages) -> list[str]:
     execution = type("R", (), {"data": executions})
     triage_result = type("R", (), {"data": triages})
-    return [bug.bug_id for bug in score_bugs(execution, triage_result) if bug.detected]
+    return [bug.bug_id for bug in score_bugs(execution, triage_result, LIBRARY.bug_list()) if bug.detected]
 
 
 def test_bug_counts_when_failure_is_triaged_as_defect(executions, triages):

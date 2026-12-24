@@ -32,6 +32,8 @@ jobs:
           submodules: true
       - name: SRS부터 리포트까지 실행 (Mock)
         run: docker compose up --build --exit-code-from pipeline
+      - name: 두 번째 앱(회의실 예약)도 끝까지 실행 (Mock)
+        run: docker compose run --rm pipeline --app rooms
       - name: 리포트를 실행 요약에 표시
         if: always() && hashFiles('runs/*/report.md') != ''
         run: cat runs/*/report.md >> "$GITHUB_STEP_SUMMARY"
@@ -41,6 +43,6 @@ jobs:
           name: qa-report
           path: runs/
       - name: Mock 답으로는 모든 단계가 성공하고 버그 5개를 다 잡아야 한다
-        run: jq -e '.status == "ok" and (.bugs | length == 5 and all(.detected))' runs/*/report.json
+        run: jq -es 'length == 2 and all(.status == "ok" and (.bugs | length == 5 and all(.detected)))' runs/*/report.json
       - name: 1·2·3호 커밋 번호가 결과에 남아야 한다
         run: "! grep '\"commit\": \"unknown\"' runs/*/*.json"

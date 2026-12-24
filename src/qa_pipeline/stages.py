@@ -22,14 +22,12 @@ from .contracts import (
     TestCaseData,
     TriageData,
 )
+from .targets import TARGETS, Target
 
 external.enable()
 
-from agent.executor import execute_on_app  # noqa: E402
 from agent.generators import OllamaGenerator  # noqa: E402
 from agent.graph import build_graph as build_web_graph  # noqa: E402
-from agent.pipeline import TESTCASE_DIR  # noqa: E402
-from library_app import ALL_BUGS  # noqa: E402
 from srs_qa_agent.config import AppConfig  # noqa: E402
 from srs_qa_agent.graph import run_pipeline as run_srs_qa  # noqa: E402
 from srs_qa_agent.llm import create_llm  # noqa: E402
@@ -58,10 +56,15 @@ class Settings:
     mode: str = "mock"
     model: str | None = None
     ollama_url: str = "http://localhost:11434"
+    app: str = "library"
 
     @property
     def mock(self) -> bool:
         return self.mode == "mock"
+
+    @property
+    def target(self) -> Target:
+        return TARGETS[self.app]
 
 
 def generate_testcases(folder: Path, srs_file: str, settings: Settings):
@@ -71,7 +74,7 @@ def generate_testcases(folder: Path, srs_file: str, settings: Settings):
         config.llm.model = settings.model
         config.llm.base_url = settings.ollama_url
         config.llm.timeout_s = LLM_TIMEOUT_S
-    llm = mocks.srs_llm() if settings.mock else create_llm(config.llm)
+    llm = mocks.srs_llm(settings.target.mock_dir) if settings.mock else create_llm(config.llm)
     try:
         state = run_srs_qa(config, llm, folder / srs_file)
     finally:
@@ -90,7 +93,7 @@ class RequirementAwareGenerator:
 
     def __init__(self, testcases: TestCaseData, settings: Settings):
         self.name = f"ollama:{settings.model}"
-        page_guide = (TESTCASE_DIR / "page_guide.md").read_text(encoding="utf-8").strip()
+        page_guide = settings.target.page_guide.read_text(encoding="utf-8").strip()
         self._generators = {
             tc.tc_id: OllamaGenerator(
                 settings.model,
@@ -109,11 +112,12 @@ class RequirementAwareGenerator:
 
 
 def execute_testcases(folder: Path, testcases: TestCaseData, settings: Settings):
+    target = settings.target
     if settings.mock:
-        generator = mocks.PlaywrightGenerator()
+        generator = mocks.PlaywrightGenerator(target.mock_dir)
     else:
         generator = RequirementAwareGenerator(testcases, settings)
-    graph = build_web_graph(generator, {NORMAL: frozenset(), BUGGY: ALL_BUGS})
+    graph = build_web_graph(generator, {NORMAL: frozenset(), BUGGY: target.bugs}, target.execute)
     (folder / "02_generated").mkdir()
 
     def execute(tc: TestCase) -> Execution:
@@ -127,8 +131,8 @@ def execute_testcases(folder: Path, testcases: TestCaseData, settings: Settings)
         if runs[NORMAL].outcome is Outcome.PASS and runs[BUGGY].outcome is Outcome.FAIL:
             caused_by = [
                 bug.value
-                for bug in sorted(ALL_BUGS)
-                if web_test.to_run(execute_on_app(result.code, [bug])).outcome is Outcome.FAIL
+                for bug in sorted(target.bugs)
+                if web_test.to_run(target.execute(result.code, [bug])).outcome is Outcome.FAIL
             ]
         log.info("%s 정상 앱 %s, 버그 앱 %s", tc.tc_id, runs[NORMAL].outcome.value, runs[BUGGY].outcome.value)
         return Execution(

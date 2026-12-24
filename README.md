@@ -8,6 +8,8 @@ SRS 문서 하나를 넣으면 **TC 생성 → Playwright 코드 생성·실행 
 
 **현재 상태: 1단계 완료.** Mock 모드로 SRS부터 통합 리포트까지 한 번에 돌고, GitHub Actions에서 push마다 자동으로 실행됩니다. 실제 LLM(gemma4:12b)으로는 첫 측정에서 버그를 1/5만 잡았고, 원인을 고친 뒤 5/5를 잡았습니다. 버그 없는 앱에서 잘못 FAIL이 난 TC는 20개 중 2개입니다.
 
+**2단계 진행 중.** 프롬프트를 고칠 때 보지 않은 두 번째 앱(회의실 예약)을 만들었고, 실제 LLM으로 잴 차례입니다.
+
 ## 무엇을
 
 ```mermaid
@@ -16,9 +18,10 @@ flowchart LR
     A -->|01_testcases.json| B["3호 web-test-agent<br/>Playwright 코드 생성·실행"]
     B -->|02_execution.json| C["2호 test-failure-triage<br/>실패 로그 분류"]
     C -->|03_triage.json| R["통합 리포트<br/>report.json · report.md"]
-    B <-.->|테스트| APP["도서관 웹앱<br/>정상 · 버그 5개"]
+    B <-.->|테스트| APP["도서관 앱 · 회의실 예약 앱<br/>각각 정상 · 버그 5개"]
 ```
 
+- 테스트할 앱은 두 개입니다. 앱마다 SRS, 화면 안내, 심은 버그가 한 벌씩 있습니다.
 - 단계 사이는 정해진 [JSON 형식](docs/json-format.md)으로만 주고받습니다. 도구마다 다른 형식은 이 저장소의 어댑터가 바꿉니다.
 - 한 단계가 멈추면 어디서 멈췄는지 적고 뒤 단계는 "건너뜀"으로 남깁니다. 가짜 결과로 채우지 않습니다.
 
@@ -90,7 +93,22 @@ flowchart LR
 - **FR-05-03:** 규칙을 넣었는데도 "내 대출" 화면으로 이동하지 않고 대출 목록을 찾았습니다. 2차에서 같은 실수가 3건이었습니다.
 - **FR-02-04:** "검색 결과가 없습니다."를 화면 안내에 적힌 위치가 아니라 처리 결과 메시지 자리에서 찾았습니다. 2차에서는 맞게 찾았던 TC라 새 규칙의 부작용일 수도 있지만, 한 번씩만 재서 알 수 없습니다.
 
-같은 SRS에 맞춰 계속 고치면 수치만 좋아질 수 있어 여기서 멈췄습니다. 더 고치려면 처음 보는 SRS로 재야 합니다.
+같은 SRS에 맞춰 계속 고치면 수치만 좋아질 수 있어 여기서 멈췄습니다.
+
+### 처음 보는 앱: 회의실 예약
+
+위 수치는 같은 SRS로 고치고 다시 잰 것이라, 다른 앱에서도 되는지는 알 수 없습니다. 그래서 프롬프트를 고칠 때 쓰지 않은 앱을 새로 만들었습니다. 화면, [SRS](srs/room_app_srs.md), 버그 5개가 모두 다릅니다. 1·2·3호의 프롬프트는 도서관 앱의 3차 측정 때 그대로 둡니다.
+
+| 버그 | 내용 |
+|---|---|
+| BUG-01 | 회의실을 찾을 때 수용 인원이 입력한 수와 같은 회의실이 빠진다 |
+| BUG-02 | 시작 시간과 종료 시간이 같은 예약을 받는다 |
+| BUG-03 | 수용 인원을 넘는 예약을 받는다 |
+| BUG-04 | 시작 시간이 다르면 겹치는 예약을 받는다 |
+| BUG-05 | 취소한 예약이 회의실 시간을 계속 차지한다 |
+
+- **실제 LLM으로는 아직 재지 않았습니다.**
+- 사람이 쓴 답(Mock)으로는 5/5입니다. 버그를 하나씩만 켠 앱에서 그 버그를 노린 TC 하나씩만 FAIL이었으므로, 버그 5개는 서로 구분해서 잡을 수 있습니다.
 
 ## 실행 방법
 
@@ -103,6 +121,8 @@ docker compose up --build
 ```
 
 결과는 `runs/run_날짜시간/`에 단계별 JSON과 `report.md`로 남습니다. 중간에 멈추면 종료 코드가 1입니다.
+
+회의실 예약 앱을 테스트하려면 끝에 `--app rooms`를 붙입니다 (`docker compose run --rm pipeline --app rooms`).
 
 다른 SRS나 Ollama를 쓸 때 (Docker에서 Ollama 연결은 아직 확인 전이고, 아래 Docker 없는 방법으로는 확인했습니다):
 
@@ -118,22 +138,25 @@ pip install -e ".[dev]"
 playwright install chromium
 python -m qa_pipeline
 python -m qa_pipeline --mode ollama --model gemma4:12b   # 실제 LLM
+python -m qa_pipeline --app rooms --mode ollama --model gemma4:12b   # 두 번째 앱
 pytest                    # 브라우저 없이 도는 테스트
 ```
 
 ### GitHub Actions
 
-push마다 `pytest`와 Mock 모드 전체 실행을 돌립니다. 리포트는 실행 요약 화면에 보이고, 단계별 JSON까지 `qa-report` artifact로 내려받을 수 있습니다. 단계가 하나라도 실패하거나 버그 5개 중 하나라도 놓치면 빨간불이 됩니다.
+push마다 `pytest`와 두 앱의 Mock 모드 전체 실행을 돌립니다. 리포트는 실행 요약 화면에 보이고, 단계별 JSON까지 `qa-report` artifact로 내려받을 수 있습니다. 단계가 하나라도 실패하거나 버그 5개 중 하나라도 놓치면 빨간불이 됩니다.
 
 ## 폴더 구조
 
 ```
-srs/                  입력 SRS (가상의 도서관 웹앱)
-mock/                 Mock 모드용 TC, Playwright 코드, 버그 정답표
+srs/                  입력 SRS (가상의 도서관 앱, 회의실 예약 앱)
+mock/<앱>/            Mock 모드용 TC, Playwright 코드, 버그 정답표
 external/             1·2·3호 저장소 (서브모듈, 커밋 고정)
 src/qa_pipeline/
 ├─ contracts.py       단계 사이 JSON 형식
 ├─ external.py        서브모듈의 1·2·3호 불러오기
+├─ targets.py         테스트할 앱 목록 (SRS, 화면 안내, 버그)
+├─ apps/rooms/        회의실 예약 앱 (도서관 앱은 3호에 있음)
 ├─ mocks.py           Mock 답을 1호·3호에 넣기
 ├─ adapters/          1·2·3호 형식과의 변환
 ├─ stages.py          단계별로 1·3·2호 실행
@@ -155,3 +178,9 @@ runs/                 실행 결과 (git에 올리지 않음)
 - [x] 어댑터와 파이프라인 실행기, 통합 리포트
 - [x] `docker compose` 한 줄 실행
 - [x] GitHub Actions: push마다 Mock 모드 실행, 리포트 artifact
+
+## 2단계
+
+- [x] 두 번째 앱(회의실 예약)과 SRS, 심은 버그 5개
+- [x] 앱을 골라 실행하기 (`--app`)
+- [ ] 프롬프트를 고정한 채 실제 LLM으로 측정

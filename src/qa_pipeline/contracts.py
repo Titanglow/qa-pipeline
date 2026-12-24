@@ -190,6 +190,7 @@ class BugResult(Strict):
 class PipelineReport(Strict):
     schema_version: Literal["1.0"] = SCHEMA_VERSION
     run_id: str = Field(pattern=r"^run_\d{8}_\d{6}$")
+    app: str
     status: Literal["ok", "partial", "failed"]
     stopped_at: Stage | None = None
     elapsed_sec: float

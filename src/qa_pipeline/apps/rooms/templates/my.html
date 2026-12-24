@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}내 예약{% endblock %}
+{% block content %}
+<h1>내 예약</h1>
+{% if mine %}
+<table>
+  <thead><tr><th>회의실</th><th>시간</th><th>참석 인원</th><th>취소</th></tr></thead>
+  <tbody>
+    {% for r in mine %}
+    <tr data-testid="reservation-row">
+      <td>{{ r.room }}</td>
+      <td>{{ r.time }}</td>
+      <td>{{ r.people }}명</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('cancel', number=r.number) }}"><button type="submit">취소</button></form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="no-reservation">예약이 없습니다.</p>
+{% endif %}
+{% endblock %}

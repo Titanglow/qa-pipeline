@@ -1,6 +1,7 @@
 {
   "schema_version": "1.0",
   "run_id": "run_20261224_130000",
+  "app": "library",
   "status": "ok",
   "stopped_at": null,
   "elapsed_sec": 9.2,

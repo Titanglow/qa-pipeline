@@ -2,8 +2,6 @@
 
 from __future__ import annotations
 
-import json
-
 from .contracts import (
     BugResult,
     ExecutionResult,
@@ -14,9 +12,8 @@ from .contracts import (
     Status,
     TriageResult,
 )
-from .external import ROOT
+from .targets import TARGETS
 
-BUG_LIST = ROOT / "mock" / "answer_key.json"
 STAGE_NAMES = {
     "tc_generation": "TC 생성 (1호)",
     "test_execution": "Playwright 실행 (3호)",
@@ -37,7 +34,7 @@ MOCK_NOTICE = (
 )
 
 
-def score_bugs(execution: ExecutionResult, triage: TriageResult) -> list[BugResult]:
+def score_bugs(execution: ExecutionResult, triage: TriageResult, bug_list: list[dict]) -> list[BugResult]:
     """정상 앱 pass, 버그 앱 fail, 결함으로 분류됨을 모두 만족한 TC만 버그를 잡은 것으로 센다."""
     defects = {
         t.tc_id for t in triage.data.triages if t.app == "buggy" and t.label == "product_defect"
@@ -45,7 +42,7 @@ def score_bugs(execution: ExecutionResult, triage: TriageResult) -> list[BugResu
     # caused_by는 정상 앱 pass, 버그 앱 fail인 TC에만 들어 있다.
     caught = [e for e in execution.data.executions if e.tc_id in defects]
     results = []
-    for bug in json.loads(BUG_LIST.read_text(encoding="utf-8")):
+    for bug in bug_list:
         tc_ids = [e.tc_id for e in caught if bug["bug_id"] in e.caused_by]
         results.append(
             BugResult(
@@ -58,7 +55,7 @@ def score_bugs(execution: ExecutionResult, triage: TriageResult) -> list[BugResu
     return results
 
 
-def summarize(run_id: str, results: list[StageResult], elapsed_sec: float) -> PipelineReport:
+def summarize(run_id: str, app: str, results: list[StageResult], elapsed_sec: float) -> PipelineReport:
     stopped_at = next((r.stage for r in results if r.status is Status.FAILED), None)
     if stopped_at:
         status = "failed"
@@ -66,6 +63,7 @@ def summarize(run_id: str, results: list[StageResult], elapsed_sec: float) -> Pi
         status = "partial" if any(r.status is Status.PARTIAL for r in results) else "ok"
     return PipelineReport(
         run_id=run_id,
+        app=app,
         status=status,
         stopped_at=stopped_at,
         elapsed_sec=round(elapsed_sec, 1),
@@ -79,7 +77,7 @@ def summarize(run_id: str, results: list[StageResult], elapsed_sec: float) -> Pi
             )
             for r in results
         ],
-        bugs=None if stopped_at else score_bugs(results[1], results[2]),
+        bugs=None if stopped_at else score_bugs(results[1], results[2], TARGETS[app].bug_list()),
     )
 
 
@@ -96,6 +94,7 @@ def render(report: PipelineReport, results: list[StageResult]) -> str:
         lines += [MOCK_NOTICE, ""]
     lines += ["## 요약", "", "| 항목 | 값 |", "|---|---|", f"| 결과 | {STATUS_NAMES[report.status]} |"]
     lines.append(f"| 모드 | {generation.tool.model or 'mock'} |")
+    lines.append(f"| 테스트 대상 | {TARGETS[report.app].title} 앱 |")
     if report.stopped_at:
         lines.append(f"| 멈춘 단계 | {STAGE_NAMES[report.stopped_at.value]} |")
     lines.append(f"| 전체 소요 시간 | {report.elapsed_sec}초 |")

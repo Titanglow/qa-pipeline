@@ -1,0 +1,28 @@
+{% extends "base.html" %}
+{% block title %}회의실 현황{% endblock %}
+{% block content %}
+<h1>회의실 현황</h1>
+<form method="get" action="{{ url_for('rooms') }}">
+  <div class="field">
+    <label for="people">최소 수용 인원</label>
+    <input id="people" name="people" inputmode="numeric" value="{{ people }}">
+    <button type="submit">찾기</button>
+  </div>
+</form>
+{% if rooms %}
+<table>
+  <thead><tr><th>회의실</th><th>수용 인원</th><th>예약된 시간</th></tr></thead>
+  <tbody>
+    {% for room in rooms %}
+    <tr data-testid="room-row">
+      <td data-testid="room-name">{{ room.name }}</td>
+      <td>{{ room.capacity }}명</td>
+      <td data-testid="room-times">{{ room.times | join(", ") or "없음" }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="no-room">조건에 맞는 회의실이 없습니다.</p>
+{% endif %}
+{% endblock %}

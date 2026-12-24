@@ -1,0 +1,51 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261224_130000",
+  "stage": "test_execution",
+  "status": "ok",
+  "started_at": "2026-12-24T13:00:01+09:00",
+  "elapsed_sec": 9.0,
+  "tool": {
+    "repo": "Titanglow/web-test-agent",
+    "commit": "870310edd05c4f3ea17c3864fca28159e5c3eacf",
+    "mode": "mock",
+    "model": null
+  },
+  "error": null,
+  "skipped_because": null,
+  "issues": [],
+  "data": {
+    "executions": [
+      {
+        "tc_id": "TC-FR-02-01",
+        "code_file": "02_generated/TC-FR-02-01.py",
+        "attempts": 1,
+        "normal": {
+          "outcome": "pass",
+          "error_type": null,
+          "log": ""
+        },
+        "buggy": {
+          "outcome": "pass",
+          "error_type": null,
+          "log": ""
+        }
+      },
+      {
+        "tc_id": "TC-FR-02-02",
+        "code_file": "02_generated/TC-FR-02-02.py",
+        "attempts": 1,
+        "normal": {
+          "outcome": "pass",
+          "error_type": null,
+          "log": ""
+        },
+        "buggy": {
+          "outcome": "fail",
+          "error_type": "AssertionError",
+          "log": "Locator expected to have text '['별을 세는 밤', '작은 정원의 사계절']'\nActual value: [] \nCall log:\n  - Expect \"to_have_text\" get_by_test_id(\"book-row\").locator(\"td:first-child\") with timeout 3000ms\n  - waiting for get_by_test_id(\"book-row\").locator(\"td:first-child\")\n    10 × locator resolved to 0 elements\n"
+        }
+      }
+    ]
+  }
+}

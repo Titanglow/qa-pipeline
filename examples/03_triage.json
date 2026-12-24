@@ -1,0 +1,32 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261224_130000",
+  "stage": "failure_triage",
+  "status": "ok",
+  "started_at": "2026-12-24T13:00:10+09:00",
+  "elapsed_sec": 0.1,
+  "tool": {
+    "repo": "Titanglow/test-failure-triage",
+    "commit": "d63642975f6639e8c02236c0b572d9e173f21702",
+    "mode": "mock",
+    "model": null
+  },
+  "error": null,
+  "skipped_because": null,
+  "issues": [],
+  "data": {
+    "triages": [
+      {
+        "tc_id": "TC-FR-02-02",
+        "app": "buggy",
+        "label": "product_defect",
+        "classifier": "rule",
+        "reason": "DEFECT_ASSERT",
+        "evidence": [
+          "AssertionError"
+        ],
+        "defect_report": null
+      }
+    ]
+  }
+}

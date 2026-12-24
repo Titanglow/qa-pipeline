@@ -1,0 +1,9 @@
+[submodule "external/srs-qa-agent"]
+	path = external/srs-qa-agent
+	url = https://github.com/Titanglow/srs-qa-agent.git
+[submodule "external/test-failure-triage"]
+	path = external/test-failure-triage
+	url = https://github.com/Titanglow/test-failure-triage.git
+[submodule "external/web-test-agent"]
+	path = external/web-test-agent
+	url = https://github.com/Titanglow/web-test-agent.git

@@ -1,0 +1,64 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261224_130000",
+  "status": "ok",
+  "stopped_at": null,
+  "elapsed_sec": 9.2,
+  "stages": [
+    {
+      "stage": "tc_generation",
+      "status": "ok",
+      "elapsed_sec": 0.1,
+      "mode": "mock",
+      "message": ""
+    },
+    {
+      "stage": "test_execution",
+      "status": "ok",
+      "elapsed_sec": 9.0,
+      "mode": "mock",
+      "message": ""
+    },
+    {
+      "stage": "failure_triage",
+      "status": "ok",
+      "elapsed_sec": 0.1,
+      "mode": "mock",
+      "message": ""
+    }
+  ],
+  "bugs": [
+    {
+      "bug_id": "BUG-01",
+      "description": "아이디만 맞으면 틀린 비밀번호로도 로그인된다.",
+      "detected": false,
+      "detected_by": []
+    },
+    {
+      "bug_id": "BUG-02",
+      "description": "저자 이름으로 검색되지 않는다.",
+      "detected": true,
+      "detected_by": [
+        "TC-FR-02-02"
+      ]
+    },
+    {
+      "bug_id": "BUG-03",
+      "description": "검색이 영문 대소문자를 구분한다.",
+      "detected": false,
+      "detected_by": []
+    },
+    {
+      "bug_id": "BUG-04",
+      "description": "최대 3권 대출 제한이 동작하지 않는다.",
+      "detected": false,
+      "detected_by": []
+    },
+    {
+      "bug_id": "BUG-05",
+      "description": "대출해도 도서 상태가 \"대출 가능\"으로 남는다.",
+      "detected": false,
+      "detected_by": []
+    }
+  ]
+}

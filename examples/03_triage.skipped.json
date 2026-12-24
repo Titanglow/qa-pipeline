@@ -1,0 +1,18 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261224_130000",
+  "stage": "failure_triage",
+  "status": "skipped",
+  "started_at": null,
+  "elapsed_sec": 0.0,
+  "tool": {
+    "repo": "Titanglow/test-failure-triage",
+    "commit": "d63642975f6639e8c02236c0b572d9e173f21702",
+    "mode": "mock",
+    "model": null
+  },
+  "error": null,
+  "skipped_because": "test_execution",
+  "issues": [],
+  "data": null
+}

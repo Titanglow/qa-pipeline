@@ -1,0 +1,60 @@
+{
+  "schema_version": "1.0",
+  "run_id": "run_20261224_130000",
+  "stage": "tc_generation",
+  "status": "ok",
+  "started_at": "2026-12-24T13:00:00+09:00",
+  "elapsed_sec": 0.1,
+  "tool": {
+    "repo": "Titanglow/srs-qa-agent",
+    "commit": "63b36b20ddedc8a06cc821bc5d865dd71295deef",
+    "mode": "mock",
+    "model": null
+  },
+  "error": null,
+  "skipped_because": null,
+  "issues": [],
+  "data": {
+    "srs_file": "input/srs.md",
+    "requirements": [
+      {
+        "id": "FR-02",
+        "title": "도서 검색",
+        "description": "회원은 제목 또는 저자의 일부로 도서를 검색할 수 있어야 한다.",
+        "type": "functional",
+        "priority": "High",
+        "testable": true
+      }
+    ],
+    "testcases": [
+      {
+        "tc_id": "TC-FR-02-01",
+        "req_ids": [
+          "FR-02"
+        ],
+        "title": "제목 일부로 검색",
+        "precondition": "reader1 / book1234로 로그인했다.",
+        "steps": [
+          "검색어에 \"정원\"을 입력하고 검색 버튼을 누른다."
+        ],
+        "expected": "결과에 \"작은 정원의 사계절\" 1권만 표시된다.",
+        "priority": "High",
+        "test_type": "positive"
+      },
+      {
+        "tc_id": "TC-FR-02-02",
+        "req_ids": [
+          "FR-02"
+        ],
+        "title": "저자 이름으로 검색",
+        "precondition": "reader1 / book1234로 로그인했다.",
+        "steps": [
+          "검색어에 \"윤서리\"를 입력하고 검색 버튼을 누른다."
+        ],
+        "expected": "결과에 \"별을 세는 밤\"과 \"작은 정원의 사계절\" 2권이 표시된다.",
+        "priority": "High",
+        "test_type": "positive"
+      }
+    ]
+  }
+}

@@ -34,7 +34,7 @@ Mock 모드로 처음부터 끝까지 한 번에 돌린 결과입니다. ([리�
 | 항목 | 값 |
 |---|---|
 | 단계별 성공 여부 | TC 생성 성공 · Playwright 실행 성공 · 실패 분류 성공 |
-| 전체 소요 시간 | 38.7초 (클라우드 컨테이너, CPU 4개) · GitHub Actions에서는 두 번 돌려 72초·90초, 이미지 빌드까지 약 3분 |
+| 전체 소요 시간 | 38.7초 (클라우드 컨테이너, CPU 4개) · Windows PC에서는 약 74초 · GitHub Actions에서는 두 번 돌려 72초·90초, 이미지 빌드까지 약 3분 |
 | **심은 버그 5개 중 리포트에 잡힌 수** | **5/5** |
 
 | 단계 | 내용 |
@@ -67,7 +67,7 @@ docker compose run --rm pipeline --mode ollama --model gemma4:12b --ollama-url h
 docker compose run --rm -v ./내_SRS.md:/app/my.md pipeline my.md --mode ollama --model gemma4:12b --ollama-url http://host.docker.internal:11434
 ```
 
-Docker 없이:
+Docker 없이 (Python 3.10 이상, Windows에서 확인):
 
 ```bash
 pip install -e ".[dev]"

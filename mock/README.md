@@ -1,1 +1,13 @@
-Mock 모드에서 쓸 1호 응답과 3호 Playwright 코드가 들어갈 자리입니다. 이유는 [JSON 형식 문서](../docs/json-format.md)의 "Mock 모드" 참고. (다음 작업)
+# Mock 답
+
+Mock 모드에서 LLM 대신 쓰는, 사람이 미리 써 둔 답입니다. `srs/library_app_srs.md`에만 맞으며 LLM 성능과 무관합니다.
+
+| 파일 | 쓰는 곳 |
+|---|---|
+| `testcases.json` | 1호가 요구사항마다 받을 TC. 요구사항 설명이 SRS와 다르면 답하지 않고 실패합니다 |
+| `playwright/<TC ID>.py` | 3호가 TC마다 받을 Playwright 코드 |
+| `answer_key.json` | 심은 버그와 그 버그를 잡아야 하는 TC. 리포트 채점에만 씁니다 |
+
+SRS의 요구사항 설명을 고치면 `testcases.json`의 `description`과 TC도 함께 고쳐야 합니다. 어긋나면 `pytest`가 실패합니다.
+
+정답표는 버그를 하나씩만 켠 앱에서 확인했습니다. 버그마다 정답표에 적힌 TC만 FAIL이었고, 버그 없는 앱에서는 TC 17개가 모두 PASS였습니다.

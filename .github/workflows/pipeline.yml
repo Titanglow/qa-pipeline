@@ -33,7 +33,7 @@ jobs:
       - name: SRS부터 리포트까지 실행 (Mock)
         run: docker compose up --build --exit-code-from pipeline
       - name: 리포트를 실행 요약에 표시
-        if: always()
+        if: always() && hashFiles('runs/*/report.md') != ''
         run: cat runs/*/report.md >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v7
         if: always()

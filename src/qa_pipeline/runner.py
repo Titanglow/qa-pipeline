@@ -39,7 +39,8 @@ def run(srs: Path, output: Path, settings: Settings, log=print) -> tuple[Path, P
     steps = {
         Stage.TC_GENERATION: lambda _: stages.generate_testcases(folder, srs_file, settings),
         Stage.TEST_EXECUTION: lambda data: stages.execute_testcases(folder, data, settings),
-        Stage.FAILURE_TRIAGE: lambda data: stages.triage_failures(folder, data, settings),
+        # 2호는 테스트가 틀렸는지도 보므로 1호의 TC와 요구사항이 함께 필요하다.
+        Stage.FAILURE_TRIAGE: lambda data: stages.triage_failures(folder, results[0].data, data, settings),
     }
     results: list[StageResult] = []
     data, stopped_at = None, None

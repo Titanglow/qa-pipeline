@@ -6,7 +6,7 @@ from pathlib import Path
 
 import pytest
 
-from qa_pipeline import runner, stages
+from qa_pipeline import retriage, runner, stages
 from qa_pipeline.adapters import triage, web_test
 from qa_pipeline.contracts import ExecutionData, Issue, TestCaseData, TriageData
 from qa_pipeline.report import score_bugs
@@ -66,10 +66,12 @@ def test_every_web_outcome_is_converted(outcome, detail, expected):
     assert (run.outcome.value, run.error_type) == expected
 
 
-def test_triage_agent_reads_the_case_we_write(tmp_path, executions):
+def test_triage_agent_reads_the_case_we_write(tmp_path, testcases, executions):
     [(tc_id, app, run)] = triage.failures(executions.executions)
     run = run.model_copy(update={"log": run.log + "\x1b[31m<빨강>"})  # XML에 못 넣는 제어 문자
-    triage.write_case(tmp_path / tc_id, tc_id, run)
+    [tc] = [tc for tc in testcases.testcases if tc.tc_id == tc_id]
+    spec = triage.spec(tc, testcases.requirements)
+    triage.write_case(tmp_path / tc_id, tc_id, run, spec, "page.click()")
     case = load_case(tmp_path / tc_id)
     assert (tc_id, app) == ("TC-FR-02-02", "buggy")
     assert case.console == run.log
@@ -219,3 +221,26 @@ def test_code_prompt_has_only_the_requirements_the_testcase_is_based_on(testcase
 
 def test_requirement_guide_is_empty_without_a_matching_requirement(testcases):
     assert web_test.requirement_guide(testcases.testcases[0], []) == ""
+
+
+# 다시 분류
+
+
+def test_retriage_scores_only_failures_with_a_known_answer(tmp_path, monkeypatch, testcases, executions, triages, capsys):
+    source = tmp_path / "old" / "run_1"
+    (source / "02_generated").mkdir(parents=True)
+    for name in ("01_testcases", "02_execution"):
+        shutil.copyfile(EXAMPLES / f"{name}.json", source / f"{name}.json")
+    seen = []
+    monkeypatch.setattr(stages, "triage_failures", lambda *args: (seen.append(args), (triages, [], False))[1])
+    assert retriage.main([str(tmp_path / "old"), "--output", str(tmp_path / "new")]) == 0
+    printed = capsys.readouterr().out
+    assert "진짜 버그를 드러낸 FAIL 1건: 결함 1" in printed
+    assert "결함으로 남은 버그: 1/1" in printed
+    assert seen[0][1:3] == (testcases, executions)
+
+
+def test_retriage_counts_a_filtered_bug_as_lost(executions, triages):
+    triages.triages[0].label = "test_defect"
+    assert retriage.score(executions, triages)["bug"] == {"test_defect": 1}
+    assert retriage.bugs_kept(executions, triages) == (set(), {"BUG-02"})

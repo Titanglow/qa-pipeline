@@ -164,7 +164,10 @@ def execute_testcases(folder: Path, testcases: TestCaseData, settings: Settings)
     return ExecutionData(executions=executions), issues, bool(unjudged)
 
 
-def triage_failures(folder: Path, executions: ExecutionData, settings: Settings):
+def triage_failures(
+    folder: Path, testcases: TestCaseData, executions: ExecutionData, settings: Settings
+):
+    """folder에는 executions의 code_file이 있어야 한다."""
     config = TriageConfig.load(
         mode=settings.mode, model=settings.model, base_url=settings.ollama_url
     )
@@ -174,10 +177,13 @@ def triage_failures(folder: Path, executions: ExecutionData, settings: Settings)
     classifier = "rule" if settings.mock else "llm"
     graph = build_triage_graph(config)
 
+    specs = {tc.tc_id: triage.spec(tc, testcases.requirements) for tc in testcases.testcases}
+    code_files = {e.tc_id: e.code_file for e in executions.executions}
     triages = []
     for tc_id, app, run in triage.failures(executions.executions):
         case = folder / "03_cases" / app / tc_id
-        triage.write_case(case, tc_id, run)
+        code = (folder / code_files[tc_id]).read_text(encoding="utf-8")
+        triage.write_case(case, tc_id, run, specs[tc_id], code)
         result = run_case(graph, case, classifier)
         triages.append(triage.to_triage(result, tc_id, app, classifier, settings.mock))
         log.info("%s %s", tc_id, triages[-1].label)

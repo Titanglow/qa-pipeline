@@ -6,7 +6,7 @@ import re
 import xml.etree.ElementTree as ET
 from pathlib import Path
 
-from ..contracts import DefectReport, Execution, Outcome, Run, Triage
+from ..contracts import DefectReport, Execution, Outcome, Requirement, Run, TestCase, Triage
 
 _NOT_XML = re.compile(r"[^\t\n\r\x20-\ud7ff\ue000-\ufffd\U00010000-\U0010ffff]")
 
@@ -21,10 +21,27 @@ def failures(executions: list[Execution]) -> list[tuple[str, str, Run]]:
     ]
 
 
-def write_case(folder: Path, tc_id: str, run: Run) -> None:
+def spec(tc: TestCase, requirements: list[Requirement]) -> str:
+    """2호가 테스트가 틀렸는지 판단할 기준. 다른 요구사항 때문에 거부된 것일 수도 있어 전부 넘긴다.
+
+    정상 앱에서도 실패했는지는 채점용 정답이므로 넣지 않는다.
+    """
+    steps = "\n".join(f"{i}. {step}" for i, step in enumerate(tc.steps, 1))
+    own = "\n".join(f"- {r.id}: {r.description}" for r in requirements if r.id in tc.req_ids)
+    others = "\n".join(f"- {r.id}: {r.description}" for r in requirements if r.id not in tc.req_ids)
+    return (
+        f"[테스트케이스 {tc.tc_id}] {tc.title}\n사전조건: {tc.precondition or '없음'}\n"
+        f"{steps}\n기대결과: {tc.expected}\n\n"
+        f"[확인하려는 요구사항]\n{own}\n\n[다른 요구사항]\n{others}\n"
+    )
+
+
+def write_case(folder: Path, tc_id: str, run: Run, spec: str, code: str) -> None:
     """2호가 읽는 케이스 폴더. system.log는 3호가 남기지 않으므로 만들지 않는다."""
     folder.mkdir(parents=True)
     (folder / "console.log").write_text(run.log, encoding="utf-8")
+    (folder / "spec.txt").write_text(spec, encoding="utf-8")
+    (folder / "test_source.txt").write_text(code, encoding="utf-8")
 
     suite = ET.Element("testsuite", name="web-test-agent", tests="1")
     case = ET.SubElement(suite, "testcase", classname="playwright", name=tc_id)

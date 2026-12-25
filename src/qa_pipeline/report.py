@@ -22,6 +22,7 @@ STAGE_NAMES = {
 STATUS_NAMES = {"ok": "성공", "partial": "일부 실패", "failed": "실패", "skipped": "건너뜀"}
 LABEL_NAMES = {
     "product_defect": "결함",
+    "test_defect": "테스트 코드 문제",
     "environment": "환경 문제",
     "flaky": "플래키",
     "unknown": "알 수 없음",

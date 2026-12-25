@@ -158,7 +158,7 @@ class DefectReport(Strict):
 class Triage(Strict):
     tc_id: str
     app: Literal["normal", "buggy"]
-    label: Literal["product_defect", "environment", "flaky", "unknown", "llm_error"]
+    label: Literal["product_defect", "test_defect", "environment", "flaky", "unknown", "llm_error"]
     classifier: Literal["rule", "llm"]
     reason: str
     evidence: list[str]

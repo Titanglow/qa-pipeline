@@ -1,0 +1,12 @@
+from playwright.sync_api import expect
+
+
+def run(page, base_url):
+    page.goto(f"{base_url}/login")
+    page.get_by_label("아이디").fill("buyer1")
+    page.get_by_label("비밀번호").fill("shop1234")
+    page.get_by_role("button", name="로그인").click()
+    row = page.get_by_test_id("product-row").filter(has_text="볼펜")
+    row.get_by_label("수량").fill("0")
+    row.get_by_role("button", name="담기").click()
+    expect(page.get_by_role("alert")).to_have_text("수량은 1개 이상이어야 합니다.")

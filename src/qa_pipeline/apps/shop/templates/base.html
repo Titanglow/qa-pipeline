@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="ko">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>{% block title %}{% endblock %} - 솔빛문구</title>
+  <style>
+    body { font-family: "Malgun Gothic", "Noto Sans KR", sans-serif; color: #1f2937; background: #f5f6fa; margin: 0; }
+    header { background: #2f5d50; color: #fff; padding: 14px 24px; display: flex; gap: 20px; align-items: center; }
+    header a { color: #fff; }
+    header .user { margin-left: auto; }
+    main { max-width: 760px; margin: 24px auto; padding: 0 16px; }
+    table { width: 100%; border-collapse: collapse; background: #fff; }
+    th, td { text-align: left; padding: 10px 12px; border-bottom: 1px solid #dfe3ee; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; margin-bottom: 4px; }
+    input, select { padding: 8px; border: 1px solid #9ca3b8; border-radius: 4px; font: inherit; }
+    button { padding: 8px 14px; border: 0; border-radius: 4px; background: #2f5d50; color: #fff; font: inherit; cursor: pointer; }
+    form.inline { display: inline; }
+    .message { padding: 10px 14px; border-radius: 4px; margin-bottom: 16px; }
+    .message.error { background: #fbe3e0; color: #8a1f14; }
+    .message.success { background: #dff0e4; color: #1c5a34; }
+  </style>
+</head>
+<body>
+  <header>
+    <strong>솔빛문구</strong>
+    {% if user_name %}
+    <nav><a href="{{ url_for('products') }}">상품 목록</a> · <a href="{{ url_for('cart') }}">장바구니</a> · <a href="{{ url_for('my_orders') }}">주문 내역</a></nav>
+    <span class="user" data-testid="user-name">{{ user_name }}님</span>
+    <form class="inline" method="post" action="{{ url_for('logout') }}"><button type="submit">로그아웃</button></form>
+    {% endif %}
+  </header>
+  <main>
+    {% for category, text in get_flashed_messages(with_categories=true) %}
+    <div class="message {{ category }}" role="{{ 'alert' if category == 'error' else 'status' }}" data-testid="message">{{ text }}</div>
+    {% endfor %}
+    {% block content %}{% endblock %}
+  </main>
+</body>
+</html>

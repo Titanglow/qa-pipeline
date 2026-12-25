@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}장바구니{% endblock %}
+{% block content %}
+<h1>장바구니</h1>
+{% if rows %}
+<table>
+  <thead><tr><th>상품</th><th>수량</th><th>금액</th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr data-testid="cart-row">
+      <td>{{ row.name }}</td>
+      <td data-testid="cart-quantity">{{ row.quantity }}개</td>
+      <td>{{ row.amount | won }}</td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+<p>상품 금액 <span data-testid="subtotal">{{ bill.subtotal | won }}</span></p>
+<p>할인 금액 <span data-testid="discount">{{ bill.discount | won }}</span></p>
+<p>배송비 <span data-testid="shipping">{{ bill.shipping | won }}</span></p>
+<p><strong>결제 금액 <span data-testid="total">{{ bill.total | won }}</span></strong></p>
+<form method="post" action="{{ url_for('coupon') }}">
+  <div class="field">
+    <label for="code">쿠폰 번호</label>
+    <input id="code" name="code" autocomplete="off">
+    <button type="submit">적용</button>
+  </div>
+</form>
+<form method="post" action="{{ url_for('order') }}"><button type="submit">주문하기</button></form>
+{% else %}
+<p data-testid="empty-cart">장바구니가 비어 있습니다.</p>
+{% endif %}
+{% endblock %}

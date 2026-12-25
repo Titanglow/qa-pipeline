@@ -1,0 +1,35 @@
+{% extends "base.html" %}
+{% block title %}상품 목록{% endblock %}
+{% block content %}
+<h1>상품 목록</h1>
+<form method="get" action="{{ url_for('products') }}">
+  <div class="field">
+    <label for="sort">정렬</label>
+    <select id="sort" name="sort">
+      {% for value, label in sorts.items() %}
+      <option value="{{ value }}" {{ "selected" if value == sort }}>{{ label }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">보기</button>
+  </div>
+</form>
+<table>
+  <thead><tr><th>상품</th><th>가격</th><th>재고</th><th>담기</th></tr></thead>
+  <tbody>
+    {% for row in rows %}
+    <tr data-testid="product-row">
+      <td data-testid="product-name">{{ row.name }}</td>
+      <td>{{ row.price | won }}</td>
+      <td data-testid="product-stock">{{ row.stock }}개</td>
+      <td>
+        <form class="inline" method="post" action="{{ url_for('add') }}">
+          <input type="hidden" name="name" value="{{ row.name }}">
+          <input name="quantity" aria-label="수량" inputmode="numeric" size="3" value="1">
+          <button type="submit">담기</button>
+        </form>
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -8,7 +8,7 @@ from dataclasses import dataclass
 from pathlib import Path
 
 from . import external
-from .apps import rooms
+from .apps import rooms, shop
 
 external.enable()
 
@@ -59,6 +59,14 @@ TARGETS = {
             page_guide=Path(rooms.__file__).parent / "page_guide.md",
             running_app=rooms.running_app,
             bugs=rooms.ALL_BUGS,
+        ),
+        Target(
+            name="shop",
+            title="온라인 문구점",
+            srs=external.ROOT / "srs" / "shop_app_srs.md",
+            page_guide=Path(shop.__file__).parent / "page_guide.md",
+            running_app=shop.running_app,
+            bugs=shop.ALL_BUGS,
         ),
     )
 }

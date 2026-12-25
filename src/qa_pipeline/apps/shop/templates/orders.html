@@ -1,0 +1,26 @@
+{% extends "base.html" %}
+{% block title %}주문 내역{% endblock %}
+{% block content %}
+<h1>주문 내역</h1>
+{% if mine %}
+<table>
+  <thead><tr><th>주문 상품</th><th>결제 금액</th><th>상태</th><th>취소</th></tr></thead>
+  <tbody>
+    {% for order in mine %}
+    <tr data-testid="order-row">
+      <td>{{ order.summary }}</td>
+      <td data-testid="order-total">{{ order.total | won }}</td>
+      <td data-testid="order-status">{{ "취소됨" if order.cancelled else "주문 완료" }}</td>
+      <td>
+        {% if not order.cancelled %}
+        <form class="inline" method="post" action="{{ url_for('cancel', number=order.number) }}"><button type="submit">취소</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="no-order">주문 내역이 없습니다.</p>
+{% endif %}
+{% endblock %}

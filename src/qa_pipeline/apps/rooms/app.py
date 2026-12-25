@@ -1,17 +1,15 @@
 from __future__ import annotations
 
 import os
-import threading
-from collections.abc import Iterable, Iterator
-from contextlib import contextmanager
+from collections.abc import Iterable
+from contextlib import AbstractContextManager
 from dataclasses import dataclass
 from enum import Enum
 from functools import wraps
 
 from flask import Flask, flash, redirect, render_template, request, session, url_for
-from werkzeug.serving import WSGIRequestHandler, make_server
 
-HOST = "127.0.0.1"
+from ..server import serve
 
 
 class Bug(str, Enum):
@@ -177,20 +175,6 @@ def create_app(bugs: Iterable[Bug] = ()) -> Flask:
     return app
 
 
-class _QuietHandler(WSGIRequestHandler):
-    def log_request(self, *args) -> None:
-        pass
-
-
-@contextmanager
-def running_app(bugs: Iterable[Bug] = (), port: int = 0) -> Iterator[str]:
-    """새 상태의 앱을 띄우고 주소를 돌려준다. port=0이면 빈 포트를 쓴다."""
-    server = make_server(HOST, port, create_app(bugs), threaded=True, request_handler=_QuietHandler)
-    thread = threading.Thread(target=server.serve_forever, daemon=True)
-    thread.start()
-    try:
-        yield f"http://{HOST}:{server.server_port}"
-    finally:
-        server.shutdown()
-        thread.join()
-        server.server_close()
+def running_app(bugs: Iterable[Bug] = ()) -> AbstractContextManager[str]:
+    """새 상태의 앱을 띄우고 주소를 돌려준다."""
+    return serve(create_app(bugs))

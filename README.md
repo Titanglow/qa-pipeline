@@ -107,6 +107,7 @@ examples/             형식 예시 JSON
 docs/json-format.md   형식 설명, 1·2·3호와 맞지 않는 곳
 docs/measurements.md  측정 기록: 결과, 놓친 이유, 고친 내용
 docs/sample_report.md Mock 모드 실행 리포트
+docs/worklog.md       작업 기록 (12.26부터 날짜별)
 docs/rooms_gemma4_*   회의실 예약 앱의 실제 LLM 실행 리포트 5개
 tests/
 Dockerfile, compose.yaml

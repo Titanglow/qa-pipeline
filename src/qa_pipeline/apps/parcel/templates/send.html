@@ -1,0 +1,18 @@
+{% extends "base.html" %}
+{% block title %}택배 접수{% endblock %}
+{% block content %}
+<h1>택배 접수</h1>
+<form method="post" action="{{ url_for('send') }}">
+  <div class="field"><label for="recipient">받는 사람</label><input id="recipient" name="recipient" autocomplete="off" value="{{ form.recipient }}"></div>
+  <div class="field">
+    <label for="region">지역</label>
+    <select id="region" name="region">
+      {% for region in regions %}
+      <option {{ "selected" if region == form.region }}>{{ region }}</option>
+      {% endfor %}
+    </select>
+  </div>
+  <div class="field"><label for="weight">무게(kg)</label><input id="weight" name="weight" inputmode="numeric" value="{{ form.weight }}"></div>
+  <button type="submit">접수하기</button>
+</form>
+{% endblock %}

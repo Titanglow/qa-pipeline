@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}접수 내역{% endblock %}
+{% block content %}
+<h1>접수 내역</h1>
+<form method="get" action="{{ url_for('my_parcels') }}">
+  <div class="field">
+    <label for="name">이름 검색</label>
+    <input id="name" name="name" autocomplete="off" value="{{ name }}">
+    <button type="submit">검색</button>
+  </div>
+</form>
+{% if found %}
+<table>
+  <thead><tr><th>받는 사람</th><th>지역</th><th>무게</th><th>요금</th><th>상태</th><th>취소</th></tr></thead>
+  <tbody>
+    {% for p in found %}
+    <tr data-testid="parcel-row">
+      <td data-testid="recipient">{{ p.recipient }}</td>
+      <td>{{ p.region }}</td>
+      <td>{{ p.weight }}kg</td>
+      <td data-testid="fee">{{ p.fee | won }}</td>
+      <td data-testid="status">{{ "취소됨" if p.cancelled else "접수됨" }}</td>
+      <td>
+        {% if not p.cancelled %}
+        <form class="inline" method="post" action="{{ url_for('cancel', number=p.number) }}"><button type="submit">취소</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="no-parcel">접수 내역이 없습니다.</p>
+{% endif %}
+<p><strong>요금 합계 <span data-testid="fee-total">{{ total | won }}</span></strong></p>
+{% endblock %}

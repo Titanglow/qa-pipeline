@@ -39,7 +39,8 @@ def test_every_testcase_has_code_that_web_test_agent_accepts(target, generated):
     files = {path.stem for path in (target.mock_dir / "playwright").glob("*.py")}
     assert {tc.id for tc in testcases} == files
     generator = PlaywrightGenerator(target.mock_dir)
-    problems = {tc.id: check_code(generator.generate(tc, "", []), tc) for tc in testcases}
+    guide = target.page_guide.read_text(encoding="utf-8")
+    problems = {tc.id: check_code(generator.generate(tc, "", []), tc, guide) for tc in testcases}
     assert problems == dict.fromkeys(files, [])
 
 

@@ -117,7 +117,12 @@ def execute_testcases(folder: Path, testcases: TestCaseData, settings: Settings)
         generator = mocks.PlaywrightGenerator(target.mock_dir)
     else:
         generator = RequirementAwareGenerator(testcases, settings)
-    graph = build_web_graph(generator, {NORMAL: frozenset(), BUGGY: target.bugs}, target.execute)
+    graph = build_web_graph(
+        generator,
+        {NORMAL: frozenset(), BUGGY: target.bugs},
+        target.execute,
+        page_guide=target.page_guide.read_text(encoding="utf-8"),
+    )
     (folder / "02_generated").mkdir()
 
     def execute(tc: TestCase) -> Execution:

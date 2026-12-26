@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}할 일 목록{% endblock %}
+{% block content %}
+<h1>할 일 목록</h1>
+<p><strong>진행률 <span data-testid="progress">{{ progress }}%</span></strong></p>
+<form method="get" action="{{ url_for('task_list') }}">
+  <div class="field">
+    <label for="member">담당자별 보기</label>
+    <select id="member" name="member">
+      <option value="">전체</option>
+      {% for name in members %}
+      <option {{ "selected" if name == member }}>{{ name }}</option>
+      {% endfor %}
+    </select>
+    <button type="submit">보기</button>
+  </div>
+</form>
+{% if shown %}
+<table>
+  <thead><tr><th>제목</th><th>담당자</th><th>중요도</th><th>예상 시간</th><th>상태</th><th></th></tr></thead>
+  <tbody>
+    {% for task in shown %}
+    <tr data-testid="task-row">
+      <td data-testid="task-title">{{ task.title }}</td>
+      <td>{{ task.assignee }}</td>
+      <td>{{ task.priority }}</td>
+      <td>{{ task.hours }}시간</td>
+      <td data-testid="task-status">{{ task.status }}</td>
+      <td>
+        {% if task.status != "완료" %}
+        <form class="inline" method="post" action="{{ url_for('advance', number=task.number) }}"><button type="submit">{{ "시작" if task.status == "대기" else "완료" }}</button></form>
+        {% endif %}
+      </td>
+    </tr>
+    {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<p data-testid="no-task">할 일이 없습니다.</p>
+{% endif %}
+{% endblock %}

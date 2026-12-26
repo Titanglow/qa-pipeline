@@ -31,7 +31,7 @@ SRS 문서 하나를 넣으면 **TC 생성 → Playwright 코드 생성·실행 
 
 ### Mock 모드
 
-LLM 없이 사람이 써 둔 답으로 돌리는 모드입니다. 네 앱 모두 **5/5**이고, 도서관 앱은 37.3초 걸렸습니다(클라우드 컨테이너, CPU 4개). LLM 성능이 아니라 세 도구가 끊기지 않고 이어진다는 뜻입니다. GitHub Actions가 push마다 이 모드로 네 앱을 돌립니다. ([리포트 예시](docs/sample_report.md))
+LLM 없이 사람이 써 둔 답으로 돌리는 모드입니다. 다섯 앱 모두 **5/5**이고, 도서관 앱은 37.3초 걸렸습니다(클라우드 컨테이너, CPU 4개). LLM 성능이 아니라 세 도구가 끊기지 않고 이어진다는 뜻입니다. GitHub Actions가 push마다 이 모드로 다섯 앱을 돌립니다. ([리포트 예시](docs/sample_report.md))
 
 ## 무엇을
 
@@ -41,10 +41,10 @@ flowchart LR
     A -->|01_testcases.json| B["3호 web-test-agent<br/>Playwright 코드 생성·실행"]
     B -->|02_execution.json| C["2호 test-failure-triage<br/>실패 로그 분류"]
     C -->|03_triage.json| R["통합 리포트<br/>report.json · report.md"]
-    B <-.->|테스트| APP["도서관 · 회의실 예약<br/>온라인 문구점 · 택배 접수 앱<br/>각각 정상 · 버그 5개"]
+    B <-.->|테스트| APP["도서관 · 회의실 예약<br/>온라인 문구점 · 택배 접수<br/>할 일 관리 앱<br/>각각 정상 · 버그 5개"]
 ```
 
-- 테스트할 앱은 네 개입니다. 앱마다 SRS, 화면 안내, 심은 버그가 한 벌씩 있습니다.
+- 테스트할 앱은 다섯 개입니다. 앱마다 SRS, 화면 안내, 심은 버그가 한 벌씩 있습니다.
 - 단계 사이는 정해진 [JSON 형식](docs/json-format.md)으로만 주고받습니다. 도구마다 다른 형식은 이 저장소의 어댑터가 바꿉니다.
 - 한 단계가 멈추면 어디서 멈췄는지 적고 뒤 단계는 "건너뜀"으로 남깁니다. 가짜 결과로 채우지 않습니다.
 
@@ -65,7 +65,7 @@ docker compose up --build
 
 결과는 `runs/run_날짜시간/`에 단계별 JSON과 `report.md`로 남습니다. 중간에 멈추면 종료 코드가 1입니다.
 
-다른 앱을 테스트하려면 끝에 `--app rooms`(회의실 예약), `--app shop`(온라인 문구점), `--app parcel`(택배 접수) 중 하나를 붙입니다 (`docker compose run --rm pipeline --app rooms`).
+다른 앱을 테스트하려면 끝에 `--app rooms`(회의실 예약), `--app shop`(온라인 문구점), `--app parcel`(택배 접수), `--app tasks`(할 일 관리) 중 하나를 붙입니다 (`docker compose run --rm pipeline --app rooms`).
 
 다른 SRS나 Ollama를 쓸 때 (Docker에서 Ollama 연결은 아직 확인 전이고, 아래 Docker 없는 방법으로는 확인했습니다):
 
@@ -88,19 +88,19 @@ pytest                    # 브라우저 없이 도는 테스트
 
 ### GitHub Actions
 
-push마다 `pytest`와 네 앱의 Mock 모드 전체 실행을 돌립니다. 리포트는 실행 요약 화면에 보이고, 단계별 JSON까지 `qa-report` artifact로 내려받을 수 있습니다. 단계가 하나라도 실패하거나 버그 5개 중 하나라도 놓치면 빨간불이 됩니다.
+push마다 `pytest`와 다섯 앱의 Mock 모드 전체 실행을 돌립니다. 리포트는 실행 요약 화면에 보이고, 단계별 JSON까지 `qa-report` artifact로 내려받을 수 있습니다. 단계가 하나라도 실패하거나 버그 5개 중 하나라도 놓치면 빨간불이 됩니다.
 
 ## 폴더 구조
 
 ```
-srs/                  입력 SRS (가상의 도서관, 회의실 예약, 온라인 문구점, 택배 접수 앱)
+srs/                  입력 SRS (가상의 도서관, 회의실 예약, 온라인 문구점, 택배 접수, 할 일 관리 앱)
 mock/<앱>/            Mock 모드용 TC, Playwright 코드, 버그 정답표
 external/             1·2·3호 저장소 (서브모듈, 커밋 고정)
 src/qa_pipeline/
 ├─ contracts.py       단계 사이 JSON 형식
 ├─ external.py        서브모듈의 1·2·3호 불러오기
 ├─ targets.py         테스트할 앱 목록 (SRS, 화면 안내, 버그)
-├─ apps/              회의실 예약, 온라인 문구점, 택배 접수 앱 (도서관 앱은 3호에 있음)
+├─ apps/              회의실 예약, 온라인 문구점, 택배 접수, 할 일 관리 앱 (도서관 앱은 3호에 있음)
 ├─ mocks.py           Mock 답을 1호·3호에 넣기
 ├─ adapters/          1·2·3호 형식과의 변환
 ├─ stages.py          단계별로 1·3·2호 실행
@@ -148,3 +148,9 @@ runs/                 실행 결과 (git에 올리지 않음)
 - [x] 3호가 순서를 확인하지 않는 코드와 통과할 수 없는 확인을 실행 전에 잡게 고침 ([PR 14](https://github.com/Titanglow/web-test-agent/pull/14))
 - [x] 네 번째 앱(택배 접수)과 SRS, 심은 버그 5개
 - [x] 새 3호를 연결하고 처음 보는 택배 접수 앱에서 실제 LLM으로 측정 (4/5, 오신고 17건 중 16건을 가려냄)
+
+## 5단계
+
+- [x] 다섯 번째 앱(할 일 관리)과 SRS, 심은 버그 5개
+- [ ] 3호가 채우지 않은 입력칸을 실행 전에 잡게 고침 ([PR 15](https://github.com/Titanglow/web-test-agent/pull/15))
+- [ ] 새 3호를 연결하고 처음 보는 할 일 관리 앱에서 실제 LLM으로 측정

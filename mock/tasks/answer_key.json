@@ -1,0 +1,37 @@
+[
+  {
+    "bug_id": "BUG-01",
+    "description": "예상 시간을 가장 긴 8시간으로 입력하면 등록을 거부한다.",
+    "caught_by": [
+      "TC-FR-03-02"
+    ]
+  },
+  {
+    "bug_id": "BUG-02",
+    "description": "다른 담당자가 진행 중인 할 일까지 세어 시작을 막는다.",
+    "caught_by": [
+      "TC-FR-04-03"
+    ]
+  },
+  {
+    "bug_id": "BUG-03",
+    "description": "할 일 목록이 중요도와 상관없이 등록한 순서로 나온다.",
+    "caught_by": [
+      "TC-FR-05-01"
+    ]
+  },
+  {
+    "bug_id": "BUG-04",
+    "description": "담당자별로 보면 완료한 할 일이 빠진다.",
+    "caught_by": [
+      "TC-FR-06-02"
+    ]
+  },
+  {
+    "bug_id": "BUG-05",
+    "description": "진행률의 소수점 아래를 버리지 않고 반올림한다.",
+    "caught_by": [
+      "TC-FR-07-01"
+    ]
+  }
+]

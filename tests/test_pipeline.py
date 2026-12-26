@@ -173,7 +173,7 @@ def test_no_verdict_at_all_stops_the_execution_stage(tmp_path, monkeypatch, test
             broken = {n: RunResult(WebOutcome.EXECUTION_ERROR, "브라우저 없음") for n in ("normal", "buggy")}
             return {"result": type("R", (), {"code": "x", "attempts": 1, "runs": broken})}
 
-    monkeypatch.setattr(stages, "build_web_graph", lambda *_: Graph())
+    monkeypatch.setattr(stages, "build_web_graph", lambda *_, **__: Graph())
     with pytest.raises(StageError, match="브라우저 없음"):
         stages.execute_testcases(tmp_path, testcases, Settings())
 

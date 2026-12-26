@@ -6,6 +6,8 @@ SRS 문서 하나를 넣으면 **TC 생성 → Playwright 코드 생성·실행 
 
 > 개인 포트폴리오 5호. 1호 [srs-qa-agent](https://github.com/Titanglow/srs-qa-agent), 2호 [test-failure-triage](https://github.com/Titanglow/test-failure-triage), 3호 [web-test-agent](https://github.com/Titanglow/web-test-agent)를 이 저장소에서 고치지 않고 불러다 씁니다. 회사 코드·데이터·문서는 쓰지 않습니다.
 
+최종 정리: [발표 자료 (PPT)](docs/final/QA_Pipeline_최종발표.pptx) · [최종 보고서 (Word)](docs/final/QA_Pipeline_최종보고서.docx)
+
 ## 결과
 
 사람이 쓴 SRS와 화면 안내만 주고, 로컬 LLM(`gemma4:12b`)이 TC와 코드를 쓰고 실패를 분류한 결과입니다.
@@ -115,6 +117,7 @@ docs/json-format.md   형식 설명, 1·2·3호와 맞지 않는 곳
 docs/measurements.md  측정 기록: 결과, 놓친 이유, 고친 내용
 docs/sample_report.md Mock 모드 실행 리포트
 docs/worklog.md       작업 기록 (12.26부터 날짜별)
+docs/final/           최종 발표 자료(PPT)와 최종 보고서(Word)
 docs/rooms_gemma4_*   회의실 예약 앱의 실제 LLM 실행 리포트 5개
 docs/shop_gemma4_*    온라인 문구점 앱의 실제 LLM 실행 리포트
 docs/parcel_gemma4_*  택배 접수 앱의 실제 LLM 실행 리포트

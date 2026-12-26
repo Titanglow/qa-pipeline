@@ -152,5 +152,5 @@ runs/                 실행 결과 (git에 올리지 않음)
 ## 5단계
 
 - [x] 다섯 번째 앱(할 일 관리)과 SRS, 심은 버그 5개
-- [ ] 3호가 채우지 않은 입력칸을 실행 전에 잡게 고침 ([PR 15](https://github.com/Titanglow/web-test-agent/pull/15))
+- [x] 3호가 채우지 않은 입력칸을 실행 전에 잡게 고침 ([PR 15](https://github.com/Titanglow/web-test-agent/pull/15))
 - [ ] 새 3호를 연결하고 처음 보는 할 일 관리 앱에서 실제 LLM으로 측정
